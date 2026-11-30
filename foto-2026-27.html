@@ -1,0 +1,828 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>BorgoFiumi Foto — Nuvola</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-borgo-32.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="favicon-borgo-180.png" />
+</head>
+<body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f3ec; --bg-elev: #ffffff; --ink: #1c211d; --ink-soft: #5b655e; --line: #ddd7c7; --gold: #a9701b;
+    --font-disp: "Quicksand", "Segoe UI", sans-serif;
+    --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg: #101f16; --bg-elev: #16281c; --ink: #edf1ea; --ink-soft: #a9b6ab; --line: #24402f; --gold: #e3ab5c; }
+  }
+  :root[data-theme="dark"] { --bg: #101f16; --bg-elev: #16281c; --ink: #edf1ea; --ink-soft: #a9b6ab; --line: #24402f; --gold: #e3ab5c; }
+  :root[data-theme="light"] { --bg: #f5f3ec; --bg-elev: #ffffff; --ink: #1c211d; --ink-soft: #5b655e; --line: #ddd7c7; --gold: #a9701b; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); height: 100%; overflow: hidden; font-family: -apple-system, "SF Pro Text", "Segoe UI", Roboto, sans-serif; }
+  canvas { display: block; touch-action: none; }
+  .hint { position: fixed; top: calc(14px + var(--safe-t)); left: 0; right: 0; text-align: center; font-size: 12px; color: var(--ink-soft); pointer-events: none; z-index: 2; }
+  .overlay { position: fixed; inset: 0; background: rgba(10,14,11,.92); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 10; }
+  .overlay[hidden] { display: none; }
+  .overlay img { width: min(58vw, 260px); height: min(58vw, 260px); border-radius: 50%; box-shadow: 0 20px 50px rgba(0,0,0,.5); object-fit: cover; }
+  .overlay__name { margin-top: 16px; color: #fff; font-family: var(--font-disp); font-weight: 700; font-size: 19px; }
+  .overlay__sub { margin-top: 3px; color: rgba(255,255,255,.7); font-size: 12.5px; }
+  .overlay__close { position: absolute; top: calc(14px + var(--safe-t)); right: 14px; width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,.14); color: #fff; border: none; font-size: 18px; cursor: pointer; }
+  .overlay__hint { position: absolute; bottom: calc(22px + var(--safe-b)); left: 0; right: 0; text-align: center; color: rgba(255,255,255,.6); font-size: 12px; animation: hintbob 1.6s ease-in-out infinite; }
+  .overlay__hint[hidden] { display: none; }
+  @keyframes hintbob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+
+  .toolbar {
+    position: fixed; right: 14px; bottom: calc(14px + var(--safe-b)); z-index: 4;
+    display: flex; flex-direction: column; align-items: center; gap: 6px; max-width: calc(100vw - 28px);
+  }
+  .toolbar-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+  .chip {
+    padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--bg-elev); color: var(--ink); font: inherit; font-size: 12.5px; font-weight: 600;
+    box-shadow: 0 4px 14px rgba(0,0,0,.18); cursor: pointer; white-space: nowrap;
+  }
+  .chip.toggle-links[aria-pressed="false"] { opacity: .55; }
+  .chip.filter-chip[aria-pressed="true"] {
+    border-color: var(--gold); color: var(--gold);
+    box-shadow: 0 4px 14px rgba(169,112,27,.35);
+  }
+  .home-link {
+    position: fixed; top: calc(14px + var(--safe-t)); left: 14px; z-index: 5;
+    padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--bg-elev); color: var(--ink-soft); font-size: 12px; font-weight: 700;
+    box-shadow: 0 4px 14px rgba(0,0,0,.18);
+  }
+  .home-link[hidden] { display: none; }
+</style>
+
+<a class="home-link" id="homeLink" href="index.html" hidden>&lsaquo; BorgoFiumi</a>
+<div class="hint">Foto · Volti Borgo — trascina per ruotare, pizzica/rotella per zoomare</div>
+<canvas id="cloud"></canvas>
+<div class="toolbar" id="toolbar">
+  <div class="toolbar-row">
+    <button class="chip filter-chip" id="filter-standard" type="button" aria-pressed="false" data-cat="standard">Standard</button>
+    <button class="chip filter-chip" id="filter-blackwhite" type="button" aria-pressed="false" data-cat="blackwhite">Black&amp;White</button>
+    <button class="chip filter-chip" id="filter-style" type="button" aria-pressed="false" data-cat="style">Style</button>
+    <button class="chip filter-chip" id="filter-junior" type="button" aria-pressed="false" data-cat="junior">Young</button>
+  </div>
+  <div class="toolbar-row">
+    <button class="chip toggle-links" id="toggle-links" type="button" aria-pressed="true">🔗 Connessioni</button>
+  </div>
+</div>
+<div class="overlay" id="overlay" hidden>
+  <button class="overlay__close" id="overlay-close">✕</button>
+  <img id="overlay-img" src="" alt="">
+  <div class="overlay__name" id="overlay-name"></div>
+  <div class="overlay__sub" id="overlay-sub"></div>
+  <div class="overlay__hint" id="overlay-hint" hidden>▲ scorri per le altre foto</div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  if (new URLSearchParams(location.search).get("da") === "home") {
+    var homeLink = document.getElementById("homeLink");
+    if (homeLink) homeLink.hidden = false;
+  }
+var FACES = [
+  {person:"Bergomi Vera", role:"staff", category:"standard", src:"foto-img/bergomi-vera_standard.jpg"},
+  {person:"Bombesi Ivan", role:"staff", category:"junior", src:"foto-img/bombesi-ivan_junior.jpg"},
+  {person:"Castiglia Luigi", role:"staff", category:"standard", src:"foto-img/castiglia-luigi_standard.jpg"},
+  {person:"Filippini Francesco", role:"staff", category:"standard", src:"foto-img/filippini-francesco_standard.jpg"},
+  {person:"Loda Enrica", role:"staff", category:"junior", src:"foto-img/loda-enrica_junior.jpg"},
+  {person:"Loda Enrica", role:"staff", category:"standard", src:"foto-img/loda-enrica_standard.jpg"},
+  {person:"Prati Antonio", role:"staff", category:"standard", src:"foto-img/prati-antonio_standard.jpg"},
+  {person:"Premoli Sergio", role:"staff", category:"standard", src:"foto-img/premoli-sergio_standard.jpg"},
+  {person:"Quarantini Luca", role:"staff", category:"standard", src:"foto-img/quarantini-luca_standard.jpg"},
+  {person:"Quarantini Luca", role:"staff", category:"junior", src:"foto-img/quarantini-luca_junior.jpg"},
+  {person:"Quarantini Luca", role:"staff", category:"blackwhite", src:"foto-img/quarantini-luca_blackwhite.jpg"},
+  {person:"Rocco Juri", role:"staff", category:"standard", src:"foto-img/rocco-juri_standard.jpg"},
+  {person:"Roversi Massimo", role:"staff", category:"standard", src:"foto-img/roversi-massimo_standard.jpg"},
+  {person:"Roversi Massimo", role:"staff", category:"junior", src:"foto-img/roversi-massimo_junior.jpg"},
+  {person:"Roversi Massimo", role:"staff", category:"blackwhite", src:"foto-img/roversi-massimo_blackwhite.jpg"},
+  {person:"Roversi Massimo", role:"staff", category:"style", src:"foto-img/roversi-massimo_style.jpg"},
+  {person:"Trapanese Giancarlo", role:"staff", category:"standard", src:"foto-img/trapanese-giancarlo_standard.jpg"},
+  {person:"Alberti Federico", role:"player", category:"standard", src:"foto-img/alberti-federico_standard.jpg"},
+  {person:"Alberti Federico", role:"player", category:"junior", src:"foto-img/alberti-federico_junior.jpg"},
+  {person:"Amato Francesco", role:"player", category:"standard", src:"foto-img/amato-francesco_standard.jpg"},
+  {person:"Amato Francesco", role:"player", category:"junior", src:"foto-img/amato-francesco_junior.jpg"},
+  {person:"Amato Francesco", role:"player", category:"style", src:"foto-img/amato-francesco_style.jpg"},
+  {person:"Ardelean Narcis Ionut", role:"player", category:"standard", src:"foto-img/ardelean-narcis-ionut_standard.jpg"},
+  {person:"Ardelean Narcis Ionut", role:"player", category:"junior", src:"foto-img/ardelean-narcis-ionut_junior.jpg"},
+  {person:"Ardelean Narcis Ionut", role:"player", category:"style", src:"foto-img/ardelean-narcis-ionut_style.jpg"},
+  {person:"Benevolo Enrico", role:"player", category:"standard", src:"foto-img/benevolo-enrico_standard.jpg"},
+  {person:"Benevolo Enrico", role:"player", category:"junior", src:"foto-img/benevolo-enrico_junior.jpg"},
+  {person:"Bezzi Tommaso", role:"player", category:"standard", src:"foto-img/bezzi-tommaso_standard.jpg"},
+  {person:"Bonetti Matteo", role:"player", category:"standard", src:"foto-img/bonetti-matteo_standard.jpg"},
+  {person:"Bonetti Matteo", role:"player", category:"style", src:"foto-img/bonetti-matteo_style.jpg"},
+  {person:"Bonomi Cristian", role:"player", category:"standard", src:"foto-img/bonomi-cristian_standard.jpg"},
+  {person:"Bonomi Cristian", role:"player", category:"style", src:"foto-img/bonomi-cristian_style.jpg"},
+  {person:"Bontempi Andrea", role:"player", category:"standard", src:"foto-img/bontempi-andrea_standard.jpg"},
+  {person:"Bontempi Andrea", role:"player", category:"junior", src:"foto-img/bontempi-andrea_junior.jpg"},
+  {person:"Bragaglio Luca", role:"player", category:"junior", src:"foto-img/bragaglio-luca_junior.jpg"},
+  {person:"Bragaglio Luca", role:"player", category:"standard", src:"foto-img/bragaglio-luca_standard.jpg"},
+  {person:"Breno Jacopo", role:"player", category:"standard", src:"foto-img/breno-jacopo_standard.jpg"},
+  {person:"Camanini Pietro", role:"player", category:"standard", src:"foto-img/camanini-pietro_standard.jpg"},
+  {person:"Camanini Pietro", role:"player", category:"junior", src:"foto-img/camanini-pietro_junior.jpg"},
+  {person:"Camanini Pietro", role:"player", category:"style", src:"foto-img/camanini-pietro_style.jpg"},
+  {person:"Cappa Paolo", role:"player", category:"standard", src:"foto-img/cappa-paolo_standard.jpg"},
+  {person:"Cappa Paolo", role:"player", category:"junior", src:"foto-img/cappa-paolo_junior.jpg"},
+  {person:"Cappa Paolo", role:"player", category:"style", src:"foto-img/cappa-paolo_style.jpg"},
+  {person:"Ceresoli Stefano", role:"player", category:"standard", src:"foto-img/ceresoli-stefano_standard.jpg"},
+  {person:"Ceresoli Stefano", role:"player", category:"junior", src:"foto-img/ceresoli-stefano_junior.jpg"},
+  {person:"Ceresoli Stefano", role:"player", category:"style", src:"foto-img/ceresoli-stefano_style.jpg"},
+  {person:"Colpani Erik", role:"player", category:"standard", src:"foto-img/colpani-erik_standard.jpg"},
+  {person:"Colpani Erik", role:"player", category:"style", src:"foto-img/colpani-erik_style.jpg"},
+  {person:"Corbascio Andrea", role:"player", category:"standard", src:"foto-img/corbascio-andrea_standard.jpg"},
+  {person:"Corbascio Andrea", role:"player", category:"style", src:"foto-img/corbascio-andrea_style.jpg"},
+  {person:"Damiani Massimiliano", role:"player", category:"standard", src:"foto-img/damiani-massimiliano_standard.jpg"},
+  {person:"Damiani Massimiliano", role:"player", category:"style", src:"foto-img/damiani-massimiliano_style.jpg"},
+  {person:"Datteri Samuele", role:"player", category:"junior", src:"foto-img/datteri-samuele_junior.jpg"},
+  {person:"Durante Michele", role:"player", category:"standard", src:"foto-img/durante-michele_standard.jpg"},
+  {person:"Durante Michele", role:"player", category:"junior", src:"foto-img/durante-michele_junior.jpg"},
+  {person:"Durante Michele", role:"player", category:"blackwhite", src:"foto-img/durante-michele_blackwhite.jpg"},
+  {person:"Facchi Marco", role:"player", category:"standard", src:"foto-img/facchi-marco_standard.jpg"},
+  {person:"Fasani Michele", role:"player", category:"standard", src:"foto-img/fasani-michele_standard.jpg"},
+  {person:"Fasani Michele", role:"player", category:"junior", src:"foto-img/fasani-michele_junior.jpg"},
+  {person:"Fasani Michele", role:"player", category:"blackwhite", src:"foto-img/fasani-michele_blackwhite.jpg"},
+  {person:"Fasani Michele", role:"player", category:"style", src:"foto-img/fasani-michele_style.jpg"},
+  {person:"Favero Alberto Momo", role:"player", category:"standard", src:"foto-img/favero-alberto-momo_standard.jpg"},
+  {person:"Gardelli Alberto", role:"player", category:"standard", src:"foto-img/gardelli-alberto_standard.jpg"},
+  {person:"Gardelli Alberto", role:"player", category:"junior", src:"foto-img/gardelli-alberto_junior.jpg"},
+  {person:"Gardelli Alessandro", role:"player", category:"junior", src:"foto-img/gardelli-alessandro_junior.jpg"},
+  {person:"Gaye Samba Laobe", role:"player", category:"standard", src:"foto-img/gaye-samba-laobe_standard.jpg"},
+  {person:"Generali Reinaldo", role:"player", category:"standard", src:"foto-img/generali-reinaldo_standard.jpg"},
+  {person:"Generali Reinaldo", role:"player", category:"junior", src:"foto-img/generali-reinaldo_junior.jpg"},
+  {person:"Generali Reinaldo", role:"player", category:"blackwhite", src:"foto-img/generali-reinaldo_blackwhite.jpg"},
+  {person:"Generali Reinaldo", role:"player", category:"style", src:"foto-img/generali-reinaldo_style.jpg"},
+  {person:"Giuffrida Michele", role:"player", category:"standard", src:"foto-img/giuffrida-michele_standard.jpg"},
+  {person:"Giuffrida Michele", role:"player", category:"junior", src:"foto-img/giuffrida-michele_junior.jpg"},
+  {person:"Giuffrida Michele", role:"player", category:"blackwhite", src:"foto-img/giuffrida-michele_blackwhite.jpg"},
+  {person:"Guidi Alberto", role:"player", category:"standard", src:"foto-img/guidi-alberto_standard.jpg"},
+  {person:"Guidi Alberto", role:"player", category:"style", src:"foto-img/guidi-alberto_style.jpg"},
+  {person:"Iaccheo Roberto", role:"player", category:"standard", src:"foto-img/iaccheo-roberto_standard.jpg"},
+  {person:"Jazi Fedi", role:"player", category:"standard", src:"foto-img/jazi-fedi_standard.jpg"},
+  {person:"Jazi Fedi", role:"player", category:"junior", src:"foto-img/jazi-fedi_junior.jpg"},
+  {person:"Jazi Fedi", role:"player", category:"style", src:"foto-img/jazi-fedi_style.jpg"},
+  {person:"Lanciani Andrea", role:"player", category:"junior", src:"foto-img/lanciani-andrea_junior.jpg"},
+  {person:"Lilloni Pietro", role:"player", category:"standard", src:"foto-img/lilloni-pietro_standard.jpg"},
+  {person:"Lilloni Pietro", role:"player", category:"junior", src:"foto-img/lilloni-pietro_junior.jpg"},
+  {person:"Martindale Ryan", role:"player", category:"standard", src:"foto-img/martindale-ryan_standard.jpg"},
+  {person:"Masserdotti Samuele", role:"player", category:"standard", src:"foto-img/masserdotti-samuele_standard.jpg"},
+  {person:"Masserdotti Samuele", role:"player", category:"style", src:"foto-img/masserdotti-samuele_style.jpg"},
+  {person:"McNally Darragh", role:"player", category:"junior", src:"foto-img/mcnally-darragh_junior.jpg"},
+  {person:"Medaglia Daniele", role:"player", category:"standard", src:"foto-img/medaglia-daniele_standard.jpg"},
+  {person:"Medaglia Daniele", role:"player", category:"junior", src:"foto-img/medaglia-daniele_junior.jpg"},
+  {person:"Naimoli Matteo", role:"player", category:"standard", src:"foto-img/naimoli-matteo_standard.jpg"},
+  {person:"Nicolini Luca", role:"player", category:"standard", src:"foto-img/nicolini-luca_standard.jpg"},
+  {person:"Nicolini Luca", role:"player", category:"junior", src:"foto-img/nicolini-luca_junior.jpg"},
+  {person:"Nicolini Luca", role:"player", category:"style", src:"foto-img/nicolini-luca_style.jpg"},
+  {person:"Nicolini Matteo", role:"player", category:"standard", src:"foto-img/nicolini-matteo_standard.jpg"},
+  {person:"Nicolini Matteo", role:"player", category:"junior", src:"foto-img/nicolini-matteo_junior.jpg"},
+  {person:"Palatini Davide", role:"player", category:"standard", src:"foto-img/palatini-davide_standard.jpg"},
+  {person:"Palatini Davide", role:"player", category:"style", src:"foto-img/palatini-davide_style.jpg"},
+  {person:"Pasinelli Ugo", role:"player", category:"standard", src:"foto-img/pasinelli-ugo_standard.jpg"},
+  {person:"Pedrini Giacomo", role:"player", category:"standard", src:"foto-img/pedrini-giacomo_standard.jpg"},
+  {person:"Pedrini Giacomo", role:"player", category:"style", src:"foto-img/pedrini-giacomo_style.jpg"},
+  {person:"Pedrollo Riccardo", role:"player", category:"standard", src:"foto-img/pedrollo-riccardo_standard.jpg"},
+  {person:"Pedrollo Riccardo", role:"player", category:"blackwhite", src:"foto-img/pedrollo-riccardo_blackwhite.jpg"},
+  {person:"Pozzaglio Ludovico", role:"player", category:"standard", src:"foto-img/pozzaglio-ludovico_standard.jpg"},
+  {person:"Pozzaglio Ludovico", role:"player", category:"junior", src:"foto-img/pozzaglio-ludovico_junior.jpg"},
+  {person:"Quadrio Davide", role:"player", category:"standard", src:"foto-img/quadrio-davide_standard.jpg"},
+  {person:"Quadrio Davide", role:"player", category:"junior", src:"foto-img/quadrio-davide_junior.jpg"},
+  {person:"Quadrio Simone", role:"player", category:"standard", src:"foto-img/quadrio-simone_standard.jpg"},
+  {person:"Quadrio Simone", role:"player", category:"blackwhite", src:"foto-img/quadrio-simone_blackwhite.jpg"},
+  {person:"Rizzo Andrea INO", role:"player", category:"standard", src:"foto-img/rizzo-andrea-ino_standard.jpg"},
+  {person:"Rocco Nicholas", role:"player", category:"standard", src:"foto-img/rocco-nicholas_standard.jpg"},
+  {person:"Rocco Nicholas", role:"player", category:"junior", src:"foto-img/rocco-nicholas_junior.jpg"},
+  {person:"Rocco Nicholas", role:"player", category:"blackwhite", src:"foto-img/rocco-nicholas_blackwhite.jpg"},
+  {person:"Rossignoli Matteo", role:"player", category:"standard", src:"foto-img/rossignoli-matteo_standard.jpg"},
+  {person:"Roversi Stefano", role:"player", category:"standard", src:"foto-img/roversi-stefano_standard.jpg"},
+  {person:"Roversi Stefano", role:"player", category:"blackwhite", src:"foto-img/roversi-stefano_blackwhite.jpg"},
+  {person:"Roversi Stefano", role:"player", category:"style", src:"foto-img/roversi-stefano_style.jpg"},
+  {person:"Ruffini Claudio", role:"player", category:"standard", src:"foto-img/ruffini-claudio_standard.jpg"},
+  {person:"Ruffini Claudio", role:"player", category:"junior", src:"foto-img/ruffini-claudio_junior.jpg"},
+  {person:"Ruggeri Andrea", role:"player", category:"standard", src:"foto-img/ruggeri-andrea_standard.jpg"},
+  {person:"Saiani Alessio", role:"player", category:"junior", src:"foto-img/saiani-alessio_junior.jpg"},
+  {person:"Saiani Alessio", role:"player", category:"standard", src:"foto-img/saiani-alessio_standard.jpg"},
+  {person:"Saiani Alessio", role:"player", category:"style", src:"foto-img/saiani-alessio_style.jpg"},
+  {person:"Sardi Lorenzo", role:"player", category:"standard", src:"foto-img/sardi-lorenzo_standard.jpg"},
+  {person:"Sardi Lorenzo", role:"player", category:"style", src:"foto-img/sardi-lorenzo_style.jpg"},
+  {person:"Savchuk Bohdan", role:"player", category:"standard", src:"foto-img/savchuk-bohdan_standard.jpg"},
+  {person:"Savchuk Bohdan", role:"player", category:"style", src:"foto-img/savchuk-bohdan_style.jpg"},
+  {person:"Schivardi Andrea", role:"player", category:"standard", src:"foto-img/schivardi-andrea_standard.jpg"},
+  {person:"Setti Mattia", role:"player", category:"standard", src:"foto-img/setti-mattia_standard.jpg"},
+  {person:"Tognazzi Andrea", role:"player", category:"standard", src:"foto-img/tognazzi-andrea_standard.jpg"},
+  {person:"Valiforti Nicolò", role:"player", category:"junior", src:"foto-img/valiforti-nicolo_junior.jpg"},
+  {person:"Valzelli Mattia", role:"player", category:"standard", src:"foto-img/valzelli-mattia_standard.jpg"},
+  {person:"Valzelli Mattia", role:"player", category:"junior", src:"foto-img/valzelli-mattia_junior.jpg"},
+  {person:"Ye Matteo", role:"player", category:"standard", src:"foto-img/ye-matteo_standard.jpg"},
+  {person:"Ye Matteo", role:"player", category:"junior", src:"foto-img/ye-matteo_junior.jpg"},
+  {person:"Ye Matteo", role:"player", category:"style", src:"foto-img/ye-matteo_style.jpg"},
+  {person:"Zanola Pietro", role:"player", category:"standard", src:"foto-img/zanola-pietro_standard.jpg"},
+  {person:"Zanola Pietro", role:"player", category:"junior", src:"foto-img/zanola-pietro_junior.jpg"},
+  {person:"Saviello Andrea", role:"player", category:"standard", src:"foto-img/saviello-andrea_standard.jpg"},
+  {person:"Saviello Andrea", role:"player", category:"junior", src:"foto-img/saviello-andrea_junior.jpg"},
+  {person:"Saviello Andrea", role:"player", category:"style", src:"foto-img/saviello-andrea_style.jpg"},
+  {person:"D'Eramo Tommaso", role:"player", category:"junior", src:"foto-img/d-eramo-tommaso_junior.jpg"},
+  {person:"Sangiorgi Stefano", role:"player", category:"standard", src:"foto-img/sangiorgi-stefano_standard.jpg"},
+  {person:"Sangiorgi Stefano", role:"player", category:"junior", src:"foto-img/sangiorgi-stefano_junior.jpg"},
+  {person:"Fantoni Matteo", role:"player", category:"standard", src:"foto-img/fantoni-matteo_standard.jpg"},
+  {person:"Fantoni Matteo", role:"player", category:"junior", src:"foto-img/fantoni-matteo_junior.jpg"},
+  {person:"Fantoni Matteo", role:"player", category:"blackwhite", src:"foto-img/fantoni-matteo_blackwhite.jpg"},
+  {person:"Spranzi Francesco", role:"player", category:"junior", src:"foto-img/spranzi-francesco_junior.jpg"},
+  {person:"Spranzi Francesco", role:"player", category:"style", src:"foto-img/spranzi-francesco_style.jpg"},
+  {person:"Prati Gabriele", role:"player", category:"standard", src:"foto-img/prati-gabriele_standard.jpg"},
+  {person:"Furlani Marco", role:"player", category:"junior", src:"foto-img/furlani-marco_junior.jpg"},
+  {person:"Colombo Roberto", role:"player", category:"standard", src:"foto-img/colombo-roberto_standard.jpg"},
+  {person:"Colombo Roberto", role:"player", category:"junior", src:"foto-img/colombo-roberto_junior.jpg"},
+  {person:"Di Nicola Antonio", role:"player", category:"standard", src:"foto-img/di-nicola-antonio_standard.jpg"},
+  {person:"Di Nicola Antonio", role:"player", category:"junior", src:"foto-img/di-nicola-antonio_junior.jpg"},
+  {person:"Sangiorgi Pietro", role:"player", category:"junior", src:"foto-img/sangiorgi-pietro_junior.jpg"},
+  {person:"Apostoli Luca", role:"player", category:"standard", src:"foto-img/apostoli-luca_standard.jpg"},
+  {person:"Apostoli Luca", role:"player", category:"junior", src:"foto-img/apostoli-luca_junior.jpg"},
+  {person:"Apostoli Luca", role:"player", category:"style", src:"foto-img/apostoli-luca_style.jpg"},
+  {person:"Lombardi Giovanni", role:"player", category:"standard", src:"foto-img/lombardi-giovanni_standard.jpg"},
+  {person:"Lombardi Giovanni", role:"player", category:"junior", src:"foto-img/lombardi-giovanni_junior.jpg"},
+  {person:"Lombardi Giovanni", role:"player", category:"blackwhite", src:"foto-img/lombardi-giovanni_blackwhite.jpg"},
+  {person:"Lombardi Giovanni", role:"player", category:"style", src:"foto-img/lombardi-giovanni_style.jpg"},
+  {person:"Piccardi Umberto", role:"player", category:"standard", src:"foto-img/piccardi-umberto_standard.jpg"},
+  {person:"Arrighini Alessandro", role:"player", category:"standard", src:"foto-img/arrighini-alessandro_standard.jpg"},
+  {person:"Arrighini Alessandro", role:"player", category:"junior", src:"foto-img/arrighini-alessandro_junior.jpg"},
+  {person:"Arrighini Alessandro", role:"player", category:"style", src:"foto-img/arrighini-alessandro_style.jpg"},
+  {person:"Galluccio Federico", role:"player", category:"standard", src:"foto-img/galluccio-federico_standard.jpg"},
+  {person:"Galluccio Federico", role:"player", category:"junior", src:"foto-img/galluccio-federico_junior.jpg"},
+  {person:"Sangiorgi Marco", role:"player", category:"standard", src:"foto-img/sangiorgi-marco_standard.jpg"},
+  {person:"Beretta Gianmario", role:"player", category:"standard", src:"foto-img/beretta-gianmario_standard.jpg"},
+  {person:"Beretta Gianmario", role:"player", category:"junior", src:"foto-img/beretta-gianmario_junior.jpg"},
+  {person:"Bombesi Ivan", role:"staff", category:"style", src:"foto-img/bombesi-ivan_style.jpg"},
+  {person:"Abruzzi Fabio Fabu", role:"player", category:"standard", src:"foto-img/abruzzi-fabio-fabu_standard.jpg"},
+  {person:"Abruzzi Fabio Fabu", role:"player", category:"style", src:"foto-img/abruzzi-fabio-fabu_style.jpg"},
+  {person:"Abruzzi Fabio Fabu", role:"player", category:"junior", src:"foto-img/abruzzi-fabio-fabu_junior.jpg"},
+  {person:"Arienti Mattia", role:"player", category:"standard", src:"foto-img/arienti-mattia_standard.jpg"},
+  {person:"Azzali Gianluca", role:"player", category:"standard", src:"foto-img/azzali-gianluca_standard.jpg"},
+  {person:"Azzali Gianluca", role:"player", category:"blackwhite", src:"foto-img/azzali-gianluca_blackwhite.jpg"},
+  {person:"Barbieri Marco", role:"player", category:"standard", src:"foto-img/barbieri-marco_standard.jpg"},
+  {person:"Barbieri Marco", role:"player", category:"blackwhite", src:"foto-img/barbieri-marco_blackwhite.jpg"},
+  {person:"Benevolo Enrico", role:"player", category:"style", src:"foto-img/benevolo-enrico_style.jpg"},
+  {person:"Benevolo Enrico", role:"player", category:"blackwhite", src:"foto-img/benevolo-enrico_blackwhite.jpg"},
+  {person:"Bezzi Tommaso", role:"player", category:"style", src:"foto-img/bezzi-tommaso_style.jpg"},
+  {person:"Bezzi Tommaso", role:"player", category:"junior", src:"foto-img/bezzi-tommaso_junior.jpg"},
+  {person:"Baroni Stefano Giuda", role:"player", category:"standard", src:"foto-img/baroni-stefano-giuda_standard.jpg"},
+  {person:"Baroni Stefano Giuda", role:"player", category:"junior", src:"foto-img/baroni-stefano-giuda_junior.jpg"},
+  {person:"Baroni Stefano Giuda", role:"player", category:"blackwhite", src:"foto-img/baroni-stefano-giuda_blackwhite.jpg"},
+  {person:"Bolpagni Carlo Giorgio", role:"player", category:"standard", src:"foto-img/bolpagni-carlo-giorgio_standard.jpg"},
+  {person:"Bolpagni Carlo Giorgio", role:"player", category:"style", src:"foto-img/bolpagni-carlo-giorgio_style.jpg"},
+  {person:"Bonomi Federico", role:"player", category:"standard", src:"foto-img/bonomi-federico_standard.jpg"},
+  {person:"Bonomi Federico", role:"player", category:"style", src:"foto-img/bonomi-federico_style.jpg"},
+  {person:"Borra Tommaso", role:"player", category:"standard", src:"foto-img/borra-tommaso_standard.jpg"},
+  {person:"Facchi Marco", role:"player", category:"blackwhite", src:"foto-img/facchi-marco_blackwhite.jpg"},
+  {person:"Gaffurini Luca Mosca", role:"player", category:"standard", src:"foto-img/gaffurini-luca-mosca_standard.jpg"},
+  {person:"Popovych Oleksiy", role:"player", category:"standard", src:"foto-img/popovych-oleksiy_standard.jpg"},
+  {person:"Fantoni Matteo", role:"player", category:"style", src:"foto-img/fantoni-matteo_style.jpg"},
+  {person:"Goodsir Alexander David", role:"player", category:"standard", src:"foto-img/goodsir-alexander-david_standard.jpg"},
+  {person:"Cherubini Alice", role:"staff", category:"standard", src:"foto-img/cherubini-alice_standard.jpg"},
+  {person:"Cherubini Alice", role:"staff", category:"standard", src:"foto-img/cherubini-alice_junior.jpg"},
+  {person:"Cherubini Alice", role:"staff", category:"style", src:"foto-img/cherubini-alice_style.jpg"},
+  {person:"Bergomi Vera", role:"staff", category:"blackwhite", src:"foto-img/bergomi-vera_blackwhite.jpg"},
+  {person:"Palatini Roberto", role:"staff", category:"standard", src:"foto-img/palatini-roberto_standard.jpg"},
+  {person:"Palatini Roberto", role:"staff", category:"junior", src:"foto-img/palatini-roberto_junior.jpg"},
+  {person:"Palatini Roberto", role:"staff", category:"blackwhite", src:"foto-img/palatini-roberto_blackwhite.jpg"},
+  {person:"Premoli Sergio", role:"staff", category:"style", src:"foto-img/premoli-sergio_style.jpg"},
+  {person:"Premoli Sergio", role:"staff", category:"blackwhite", src:"foto-img/premoli-sergio_blackwhite.jpg"},
+  {person:"Rocco Juri", role:"staff", category:"junior", src:"foto-img/rocco-juri_junior.jpg"},
+  {person:"Rocco Juri", role:"staff", category:"blackwhite", src:"foto-img/rocco-juri_blackwhite.jpg"},
+  {person:"Gaye Samba Laobe", role:"player", category:"junior", src:"foto-img/gaye-samba-laobe_junior.jpg"},
+  {person:"Naimoli Matteo", role:"player", category:"style", src:"foto-img/naimoli-matteo_style.jpg"},
+  {person:"Palatini Davide", role:"player", category:"junior", src:"foto-img/palatini-davide_junior.jpg"},
+  {person:"Pertile Guido", role:"player", category:"standard", src:"foto-img/pertile-guido_standard.jpg"},
+  {person:"Pertile Guido", role:"player", category:"style", src:"foto-img/pertile-guido_style.jpg"},
+  {person:"Pertile Guido", role:"player", category:"junior", src:"foto-img/pertile-guido_junior.jpg"},
+  {person:"Popovych Oleksiy", role:"player", category:"style", src:"foto-img/popovych-oleksiy_style.jpg"},
+  {person:"Popovych Oleksiy", role:"player", category:"junior", src:"foto-img/popovych-oleksiy_junior.jpg"},
+  {person:"Popovych Oleksiy", role:"player", category:"blackwhite", src:"foto-img/popovych-oleksiy_blackwhite.jpg"},
+  {person:"Rossignoli Matteo", role:"player", category:"style", src:"foto-img/rossignoli-matteo_style.jpg"},
+  {person:"Rossignoli Matteo", role:"player", category:"junior", src:"foto-img/rossignoli-matteo_junior.jpg"},
+  {person:"Roversi Stefano", role:"player", category:"junior", src:"foto-img/roversi-stefano_junior.jpg"},
+  {person:"Damiani Vittorio", role:"staff", category:"standard", src:"foto-img/damiani-vittorio_standard.jpg"},
+  {person:"Damiani Vittorio", role:"staff", category:"blackwhite", src:"foto-img/damiani-vittorio_blackwhite.jpg"},
+  {person:"Cherubini Alice", role:"staff", category:"blackwhite", src:"foto-img/cherubini-alice_blackwhite.jpg"},
+  {person:"Chiarini Elena", role:"staff", category:"standard", src:"foto-img/chiarini-elena_standard.jpg"},
+  {person:"Chiarini Elena", role:"staff", category:"junior", src:"foto-img/chiarini-elena_junior.jpg"},
+  {person:"Chiarini Elena", role:"staff", category:"blackwhite", src:"foto-img/chiarini-elena_blackwhite.jpg"},
+  {person:"Prati Antonio", role:"staff", category:"blackwhite", src:"foto-img/prati-antonio_blackwhite.jpg"},
+  {person:"Bontempi Andrea", role:"player", category:"blackwhite", src:"foto-img/bontempi-andrea_blackwhite.jpg"},
+  {person:"Capretti Mattia", role:"player", category:"junior", src:"foto-img/capretti-mattia_junior.jpg"},
+  {person:"Gaye Samba Laobe", role:"player", category:"style", src:"foto-img/gaye-samba-laobe_style.jpg"},
+  {person:"Prati Gabriele", role:"player", category:"junior", src:"foto-img/prati-gabriele_junior.jpg"},
+  {person:"Prati Gabriele", role:"player", category:"blackwhite", src:"foto-img/prati-gabriele_blackwhite.jpg"},
+  {person:"Valiforti Armido", role:"staff", category:"standard", src:"foto-img/valiforti-armido_standard.jpg"},
+  {person:"Valiforti Armido", role:"staff", category:"blackwhite", src:"foto-img/valiforti-armido_blackwhite.jpg"},
+  {person:"Maffezzoni Simone", role:"player", category:"standard", src:"foto-img/maffezzoni-simone_standard.jpg"},
+  {person:"Maffezzoni Simone", role:"player", category:"junior", src:"foto-img/maffezzoni-simone_junior.jpg"},
+  {person:"Maffezzoni Simone", role:"player", category:"blackwhite", src:"foto-img/maffezzoni-simone_blackwhite.jpg"},
+  {person:"Rossignoli Matteo", role:"player", category:"blackwhite", src:"foto-img/rossignoli-matteo_blackwhite.jpg"},
+  {person:"Valiforti Nicolò", role:"player", category:"blackwhite", src:"foto-img/valiforti-nicolo_blackwhite.jpg"},
+  {person:"Zanola Pietro", role:"player", category:"style", src:"foto-img/zanola-pietro_style.jpg"},
+  {person:"Zanola Pietro", role:"player", category:"blackwhite", src:"foto-img/zanola-pietro_blackwhite.jpg"},
+  {person:"Ghidoni Elio", role:"staff", category:"standard", src:"foto-img/ghidoni-elio_standard.jpg"},
+  {person:"Ghidoni Elio", role:"staff", category:"blackwhite", src:"foto-img/ghidoni-elio_blackwhite.jpg"},
+  {person:"Ghidoni Elio", role:"staff", category:"style", src:"foto-img/ghidoni-elio_style.jpg"},
+  {person:"Ghidoni Gianluigi", role:"staff", category:"standard", src:"foto-img/ghidoni-gianluigi_standard.jpg"},
+  {person:"Ghidoni Gianluigi", role:"staff", category:"blackwhite", src:"foto-img/ghidoni-gianluigi_blackwhite.jpg"},
+  {person:"Ghidoni Gianluigi", role:"staff", category:"style", src:"foto-img/ghidoni-gianluigi_style.jpg"},
+  {person:"Ferremi Carlo", role:"staff", category:"standard", src:"foto-img/ferremi-carlo_standard.jpg"},
+  {person:"Ferremi Carlo", role:"staff", category:"blackwhite", src:"foto-img/ferremi-carlo_blackwhite.jpg"},
+  {person:"Ferremi Carlo", role:"staff", category:"style", src:"foto-img/ferremi-carlo_style.jpg"},
+  {person:"Filippini Francesco", role:"staff", category:"style", src:"foto-img/filippini-francesco_style.jpg"},
+  {person:"Filippini Francesco", role:"staff", category:"blackwhite", src:"foto-img/filippini-francesco_blackwhite.jpg"},
+  {person:"Mabellini Roberto", role:"staff", category:"standard", src:"foto-img/mabellini-roberto_standard.jpg"},
+  {person:"Mabellini Roberto", role:"staff", category:"style", src:"foto-img/mabellini-roberto_style.jpg"},
+  {person:"Mabellini Roberto", role:"staff", category:"junior", src:"foto-img/mabellini-roberto_junior.jpg"},
+  {person:"Mabellini Roberto", role:"staff", category:"blackwhite", src:"foto-img/mabellini-roberto_blackwhite.jpg"},
+  {person:"Favero Alberto Momo", role:"player", category:"blackwhite", src:"foto-img/favero-alberto-momo_blackwhite.jpg"},
+  {person:"Gardelli Alberto", role:"player", category:"style", src:"foto-img/gardelli-alberto_style.jpg"},
+  {person:"Gardelli Alberto", role:"player", category:"blackwhite", src:"foto-img/gardelli-alberto_blackwhite.jpg"},
+  {person:"Gardelli Alessandro", role:"player", category:"style", src:"foto-img/gardelli-alessandro_style.jpg"},
+  {person:"Gardelli Alessandro", role:"player", category:"blackwhite", src:"foto-img/gardelli-alessandro_blackwhite.jpg"},
+  {person:"Kowalczyk Filip Mateusz", role:"player", category:"standard", src:"foto-img/kowalczyk-filip-mateusz_standard.jpg"},
+  {person:"Kowalczyk Filip Mateusz", role:"player", category:"style", src:"foto-img/kowalczyk-filip-mateusz_style.jpg"},
+  {person:"Kowalczyk Filip Mateusz", role:"player", category:"blackwhite", src:"foto-img/kowalczyk-filip-mateusz_blackwhite.jpg"},
+  {person:"Naimoli Matteo", role:"player", category:"blackwhite", src:"foto-img/naimoli-matteo_blackwhite.jpg"},
+  {person:"Ruggeri Andrea", role:"player", category:"blackwhite", src:"foto-img/ruggeri-andrea_blackwhite.jpg"},
+  {person:"Saiani Alessio", role:"player", category:"blackwhite", src:"foto-img/saiani-alessio_blackwhite.jpg"},
+  {person:"Bonelli Andrea", role:"player", category:"junior", src:"foto-img/bonelli-andrea_junior.jpg"},
+  {person:"Favero Alberto Momo", role:"player", category:"style", src:"foto-img/favero-alberto-momo_style.jpg"},
+  {person:"Giovannini Zakaria", role:"player", category:"standard", src:"foto-img/giovannini-zakaria_standard.jpg"},
+  {person:"Giovannini Zakaria", role:"player", category:"style", src:"foto-img/giovannini-zakaria_style.jpg"},
+  {person:"Giovannini Zakaria", role:"player", category:"blackwhite", src:"foto-img/giovannini-zakaria_blackwhite.jpg"},
+  {person:"Marazita Alessandro", role:"player", category:"standard", src:"foto-img/marazita-alessandro_standard.jpg"},
+  {person:"Marazita Alessandro", role:"player", category:"junior", src:"foto-img/marazita-alessandro_junior.jpg"},
+  {person:"Marazita Alessandro", role:"player", category:"blackwhite", src:"foto-img/marazita-alessandro_blackwhite.jpg"},
+  {person:"Savoldi Alessandro", role:"player", category:"standard", src:"foto-img/savoldi-alessandro_standard.jpg"},
+  {person:"Savoldi Alessandro", role:"player", category:"style", src:"foto-img/savoldi-alessandro_style.jpg"},
+  {person:"Savoldi Alessandro", role:"player", category:"junior", src:"foto-img/savoldi-alessandro_junior.jpg"},
+  {person:"Savoldi Alessandro", role:"player", category:"blackwhite", src:"foto-img/savoldi-alessandro_blackwhite.jpg"},
+  {person:"Cipriano Raul", role:"player", category:"junior", src:"foto-img/cipriano-raul_junior.jpg"},
+  {person:"Lombardi Tommaso", role:"player", category:"standard", src:"foto-img/lombardi-tommaso_standard.jpg"},
+  {person:"Lombardi Tommaso", role:"player", category:"blackwhite", src:"foto-img/lombardi-tommaso_blackwhite.jpg"},
+  {person:"Lombardi Tommaso", role:"player", category:"style", src:"foto-img/lombardi-tommaso_style.jpg"},
+  {person:"Castiglia Luigi", role:"staff", category:"style", src:"foto-img/castiglia-luigi_style.jpg"},
+  {person:"Castiglia Luigi", role:"staff", category:"junior", src:"foto-img/castiglia-luigi_junior.jpg"},
+  {person:"Castiglia Luigi", role:"staff", category:"blackwhite", src:"foto-img/castiglia-luigi_blackwhite.jpg"},
+  {person:"Loda Enrica", role:"staff", category:"blackwhite", src:"foto-img/loda-enrica_blackwhite.jpg"},
+  {person:"Trapanese Giancarlo", role:"staff", category:"junior", src:"foto-img/trapanese-giancarlo_junior.jpg"},
+  {person:"Trapanese Giancarlo", role:"staff", category:"blackwhite", src:"foto-img/trapanese-giancarlo_blackwhite.jpg"},
+  {person:"Alberti Federico", role:"player", category:"blackwhite", src:"foto-img/alberti-federico_blackwhite.jpg"},
+  {person:"Amato Francesco", role:"player", category:"blackwhite", src:"foto-img/amato-francesco_blackwhite.jpg"},
+  {person:"Ardelean Narcis Ionut", role:"player", category:"blackwhite", src:"foto-img/ardelean-narcis-ionut_blackwhite.jpg"},
+  {person:"Arienti Mattia", role:"player", category:"blackwhite", src:"foto-img/arienti-mattia_blackwhite.jpg"},
+  {person:"Bezzi Tommaso", role:"player", category:"blackwhite", src:"foto-img/bezzi-tommaso_blackwhite.jpg"},
+  {person:"Bolpagni Carlo Giorgio", role:"player", category:"blackwhite", src:"foto-img/bolpagni-carlo-giorgio_blackwhite.jpg"},
+  {person:"Bonetti Matteo", role:"player", category:"blackwhite", src:"foto-img/bonetti-matteo_blackwhite.jpg"},
+  {person:"Bonomi Cristian", role:"player", category:"blackwhite", src:"foto-img/bonomi-cristian_blackwhite.jpg"},
+  {person:"Bonomi Federico", role:"player", category:"blackwhite", src:"foto-img/bonomi-federico_blackwhite.jpg"},
+  {person:"Borra Tommaso", role:"player", category:"blackwhite", src:"foto-img/borra-tommaso_blackwhite.jpg"},
+  {person:"Bragaglio Luca", role:"player", category:"style", src:"foto-img/bragaglio-luca_style.jpg"},
+  {person:"Bragaglio Luca", role:"player", category:"blackwhite", src:"foto-img/bragaglio-luca_blackwhite.jpg"},
+  {person:"Apostoli Luca", role:"player", category:"blackwhite", src:"foto-img/apostoli-luca_blackwhite.jpg"},
+  {person:"Arrighini Alessandro", role:"player", category:"blackwhite", src:"foto-img/arrighini-alessandro_blackwhite.jpg"},
+  {person:"Beretta Gianmario", role:"player", category:"style", src:"foto-img/beretta-gianmario_style.jpg"},
+  {person:"Beretta Gianmario", role:"player", category:"blackwhite", src:"foto-img/beretta-gianmario_blackwhite.jpg"},
+  {person:"Camanini Pietro", role:"player", category:"blackwhite", src:"foto-img/camanini-pietro_blackwhite.jpg"},
+  {person:"Cappa Paolo", role:"player", category:"blackwhite", src:"foto-img/cappa-paolo_blackwhite.jpg"},
+  {person:"Ceresoli Stefano", role:"player", category:"blackwhite", src:"foto-img/ceresoli-stefano_blackwhite.jpg"},
+  {person:"Colpani Erik", role:"player", category:"blackwhite", src:"foto-img/colpani-erik_blackwhite.jpg"},
+  {person:"Corbascio Andrea", role:"player", category:"blackwhite", src:"foto-img/corbascio-andrea_blackwhite.jpg"},
+  {person:"Damiani Massimiliano", role:"player", category:"blackwhite", src:"foto-img/damiani-massimiliano_blackwhite.jpg"},
+  {person:"Datteri Samuele", role:"player", category:"standard", src:"foto-img/datteri-samuele_standard.jpg"},
+  {person:"Datteri Samuele", role:"player", category:"style", src:"foto-img/datteri-samuele_style.jpg"},
+  {person:"Datteri Samuele", role:"player", category:"blackwhite", src:"foto-img/datteri-samuele_blackwhite.jpg"},
+  {person:"Gaye Samba Laobe", role:"player", category:"blackwhite", src:"foto-img/gaye-samba-laobe_blackwhite.jpg"},
+  {person:"Guidi Alberto", role:"player", category:"blackwhite", src:"foto-img/guidi-alberto_blackwhite.jpg"},
+  {person:"Iaccheo Roberto", role:"player", category:"style", src:"foto-img/iaccheo-roberto_style.jpg"},
+  {person:"Jazi Fedi", role:"player", category:"blackwhite", src:"foto-img/jazi-fedi_blackwhite.jpg"},
+  {person:"Lanciani Andrea", role:"player", category:"standard", src:"foto-img/lanciani-andrea_standard.jpg"},
+  {person:"Lanciani Andrea", role:"player", category:"blackwhite", src:"foto-img/lanciani-andrea_blackwhite.jpg"},
+  {person:"Lilloni Pietro", role:"player", category:"blackwhite", src:"foto-img/lilloni-pietro_blackwhite.jpg"},
+  {person:"Martindale Ryan", role:"player", category:"blackwhite", src:"foto-img/martindale-ryan_blackwhite.jpg"},
+  {person:"Masserdotti Samuele", role:"player", category:"blackwhite", src:"foto-img/masserdotti-samuele_blackwhite.jpg"},
+  {person:"Medaglia Daniele", role:"player", category:"blackwhite", src:"foto-img/medaglia-daniele_blackwhite.jpg"},
+  {person:"Nicolini Luca", role:"player", category:"blackwhite", src:"foto-img/nicolini-luca_blackwhite.jpg"},
+  {person:"Nicolini Matteo", role:"player", category:"style", src:"foto-img/nicolini-matteo_style.jpg"},
+  {person:"Nicolini Matteo", role:"player", category:"blackwhite", src:"foto-img/nicolini-matteo_blackwhite.jpg"},
+  {person:"Palatini Davide", role:"player", category:"blackwhite", src:"foto-img/palatini-davide_blackwhite.jpg"},
+  {person:"Pasinelli Ugo", role:"player", category:"style", src:"foto-img/pasinelli-ugo_style.jpg"},
+  {person:"Pasinelli Ugo", role:"player", category:"blackwhite", src:"foto-img/pasinelli-ugo_blackwhite.jpg"},
+  {person:"Pedrini Giacomo", role:"player", category:"blackwhite", src:"foto-img/pedrini-giacomo_blackwhite.jpg"},
+  {person:"Pertile Guido", role:"player", category:"blackwhite", src:"foto-img/pertile-guido_blackwhite.jpg"},
+  {person:"Colombo Roberto", role:"player", category:"blackwhite", src:"foto-img/colombo-roberto_blackwhite.jpg"},
+  {person:"Di Nicola Antonio", role:"player", category:"blackwhite", src:"foto-img/di-nicola-antonio_blackwhite.jpg"},
+  {person:"Galluccio Federico", role:"player", category:"blackwhite", src:"foto-img/galluccio-federico_blackwhite.jpg"},
+  {person:"Pozzaglio Ludovico", role:"player", category:"blackwhite", src:"foto-img/pozzaglio-ludovico_blackwhite.jpg"},
+  {person:"Quadrio Davide", role:"player", category:"blackwhite", src:"foto-img/quadrio-davide_blackwhite.jpg"},
+  {person:"Rizzo Andrea INO", role:"player", category:"blackwhite", src:"foto-img/rizzo-andrea-ino_blackwhite.jpg"},
+  {person:"Ruffini Claudio", role:"player", category:"blackwhite", src:"foto-img/ruffini-claudio_blackwhite.jpg"},
+  {person:"Sardi Lorenzo", role:"player", category:"junior", src:"foto-img/sardi-lorenzo_junior.jpg"},
+  {person:"Sardi Lorenzo", role:"player", category:"blackwhite", src:"foto-img/sardi-lorenzo_blackwhite.jpg"},
+  {person:"Savchuk Bohdan", role:"player", category:"blackwhite", src:"foto-img/savchuk-bohdan_blackwhite.jpg"},
+  {person:"Schivardi Andrea", role:"player", category:"junior", src:"foto-img/schivardi-andrea_junior.jpg"},
+  {person:"Schivardi Andrea", role:"player", category:"blackwhite", src:"foto-img/schivardi-andrea_blackwhite.jpg"},
+  {person:"Setti Mattia", role:"player", category:"style", src:"foto-img/setti-mattia_style.jpg"},
+  {person:"Setti Mattia", role:"player", category:"blackwhite", src:"foto-img/setti-mattia_blackwhite.jpg"},
+  {person:"Tognazzi Andrea", role:"player", category:"style", src:"foto-img/tognazzi-andrea_style.jpg"},
+  {person:"Tognazzi Andrea", role:"player", category:"blackwhite", src:"foto-img/tognazzi-andrea_blackwhite.jpg"},
+  {person:"Valzelli Mattia", role:"player", category:"blackwhite", src:"foto-img/valzelli-mattia_blackwhite.jpg"},
+  {person:"Saviello Andrea", role:"player", category:"blackwhite", src:"foto-img/saviello-andrea_blackwhite.jpg"},
+  {person:"Sangiorgi Stefano", role:"player", category:"blackwhite", src:"foto-img/sangiorgi-stefano_blackwhite.jpg"},
+  {person:"Piccardi Umberto", role:"player", category:"blackwhite", src:"foto-img/piccardi-umberto_blackwhite.jpg"},
+  {person:"Valiforti Armido", role:"staff", category:"junior", src:"foto-img/valiforti-armido_junior.jpg"},
+  {person:"Valiforti Nicolò", role:"player", category:"standard", src:"foto-img/valiforti-nicolo_standard.jpg"},
+  {person:"Bergomi Vera", role:"staff", category:"style", src:"foto-img/bergomi-vera_style.jpg"},
+  {person:"Bombesi Ivan", role:"staff", category:"standard", src:"foto-img/bombesi-ivan_standard.jpg"},
+  {person:"Prati Antonio", role:"staff", category:"style", src:"foto-img/prati-antonio_style.jpg"},
+  {person:"Arienti Mattia", role:"player", category:"style", src:"foto-img/arienti-mattia_style.jpg"},
+  {person:"Azzali Gianluca", role:"player", category:"style", src:"foto-img/azzali-gianluca_style.jpg"},
+  {person:"Barbieri Marco", role:"player", category:"style", src:"foto-img/barbieri-marco_style.jpg"},
+  {person:"Borra Tommaso", role:"player", category:"junior", src:"foto-img/borra-tommaso_junior.jpg"},
+  {person:"Facchi Marco", role:"player", category:"style", src:"foto-img/facchi-marco_style.jpg"},
+  {person:"Iaccheo Roberto", role:"player", category:"blackwhite", src:"foto-img/iaccheo-roberto_blackwhite.jpg"},
+  {person:"Martindale Ryan", role:"player", category:"style", src:"foto-img/martindale-ryan_style.jpg"},
+  {person:"Pedrollo Riccardo", role:"player", category:"junior", src:"foto-img/pedrollo-riccardo_junior.jpg"},
+  {person:"Quadrio Simone", role:"player", category:"style", src:"foto-img/quadrio-simone_style.jpg"},
+  {person:"Rizzo Andrea INO", role:"player", category:"style", src:"foto-img/rizzo-andrea-ino_style.jpg"},
+  {person:"Ruggeri Andrea", role:"player", category:"style", src:"foto-img/ruggeri-andrea_style.jpg"},
+  {person:"Ye Matteo", role:"player", category:"blackwhite", src:"foto-img/ye-matteo_blackwhite.jpg"},
+  {person:"Spranzi Francesco", role:"player", category:"blackwhite", src:"foto-img/spranzi-francesco_blackwhite.jpg"},
+  {person:"Piccardi Umberto", role:"player", category:"junior", src:"foto-img/piccardi-umberto_junior.jpg"},
+];
+  var canvas = document.getElementById("cloud");
+  var ctx = canvas.getContext("2d");
+  var DPR = Math.min(window.devicePixelRatio || 1, 2);
+  function resize() {
+    canvas.width = innerWidth * DPR;
+    canvas.height = innerHeight * DPR;
+    canvas.style.width = innerWidth + "px";
+    canvas.style.height = innerHeight + "px";
+  }
+  resize();
+  window.addEventListener("resize", resize);
+
+  var N = FACES.length;
+  var nodes = FACES.map(function (f, i) {
+    var phi = Math.acos(1 - 2 * (i + 0.5) / N);
+    var theta = Math.PI * (1 + Math.sqrt(5)) * i;
+    var img = new Image();
+    img.src = f.src;
+    return {
+      x: Math.sin(phi) * Math.cos(theta),
+      y: Math.sin(phi) * Math.sin(theta),
+      z: Math.cos(phi),
+      name: f.person,
+      role: f.role,
+      category: f.category,
+      img: img
+    };
+  });
+
+  var yaw = 0, pitch = 0.28, zoom = 1;
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var FOCAL = 2.6;
+
+  var coinFrontImg = new Image(); coinFrontImg.src = "foto-img/coin-front.jpg";
+  var coinBackImg = new Image(); coinBackImg.src = "foto-img/coin-back.jpg";
+  var coinAngle = 0;
+
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+  var CATEGORY_LABELS = { standard: "Standard", junior: "Junior", style: "Style", blackwhite: "Bianco e nero", staff: "Staff" };
+  var STAFF_TITLES = {
+    "Prati Antonio": "Presidente",
+    "Roversi Massimo": "Allenatore",
+    "Trapanese Giancarlo": "Allenatore",
+    "Castiglia Luigi": "Allenatore",
+    "Palatini Roberto": "Allenatore",
+    "Bombesi Ivan": "Fisio",
+    "Ghidoni Elio": "Main Sponsor",
+    "Ghidoni Gianluigi": "Main Sponsor"
+  };
+  var RING_COLORS = { standard: "rgba(255,255,255,.55)", junior: "rgba(130,210,200,.8)", style: "rgba(230,180,70,.85)", blackwhite: "rgba(205,205,205,.6)", staff: "rgba(230,180,70,.95)" };
+
+  var playerGroups = {};
+  nodes.forEach(function (n, i) {
+    if (n.role === "player") (playerGroups[n.name] = playerGroups[n.name] || []).push(i);
+  });
+  var edges = [];
+  Object.keys(playerGroups).forEach(function (p) {
+    var idx = playerGroups[p];
+    for (var a = 0; a < idx.length; a++) {
+      for (var b = a + 1; b < idx.length; b++) edges.push([idx[a], idx[b]]);
+    }
+  });
+  var staffIndices = [];
+  nodes.forEach(function (n, i) { if (n.role === "staff") staffIndices.push(i); });
+
+  var personGroups = {};
+  nodes.forEach(function (n, i) { (personGroups[n.name] = personGroups[n.name] || []).push(i); });
+
+  var showLinks = true;
+  try {
+    var savedLinks = localStorage.getItem("borgofiumi-foto-links");
+    if (savedLinks !== null) showLinks = savedLinks === "1";
+  } catch (err) {}
+
+  function hexToRgb(hex) {
+    hex = (hex || "").trim().replace("#", "");
+    return { r: parseInt(hex.substring(0, 2), 16) || 91, g: parseInt(hex.substring(2, 4), 16) || 101, b: parseInt(hex.substring(4, 6), 16) || 94 };
+  }
+  var linkRgb = hexToRgb(getComputedStyle(document.documentElement).getPropertyValue("--ink-soft"));
+  var goldRgb = hexToRgb(getComputedStyle(document.documentElement).getPropertyValue("--gold"));
+
+  var toggleBtn = document.getElementById("toggle-links");
+  function renderToggle() {
+    toggleBtn.setAttribute("aria-pressed", showLinks ? "true" : "false");
+    toggleBtn.textContent = showLinks ? "🔗 Connessioni: on" : "🔗 Connessioni: off";
+  }
+  renderToggle();
+  toggleBtn.addEventListener("click", function () {
+    showLinks = !showLinks;
+    renderToggle();
+    try { localStorage.setItem("borgofiumi-foto-links", showLinks ? "1" : "0"); } catch (err) {}
+  });
+
+  var activeFilters = new Set();
+  try {
+    var savedFilters = localStorage.getItem("borgofiumi-foto-filters");
+    if (savedFilters) savedFilters.split(",").forEach(function (c) { if (c) activeFilters.add(c); });
+  } catch (err) {}
+  var filterBtns = Array.prototype.slice.call(document.querySelectorAll(".filter-chip"));
+  function renderFilters() {
+    filterBtns.forEach(function (btn) {
+      btn.setAttribute("aria-pressed", activeFilters.has(btn.dataset.cat) ? "true" : "false");
+    });
+  }
+  renderFilters();
+  filterBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var cat = btn.dataset.cat;
+      if (activeFilters.has(cat)) activeFilters.delete(cat); else activeFilters.add(cat);
+      renderFilters();
+      try { localStorage.setItem("borgofiumi-foto-filters", Array.from(activeFilters).join(",")); } catch (err) {}
+    });
+  });
+  function nodeVisible(n) {
+    return activeFilters.size === 0 || activeFilters.has(n.category);
+  }
+
+  function rotated(n) {
+    var cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+    var x1 = n.x * cosY + n.z * sinY;
+    var z1 = -n.x * sinY + n.z * cosY;
+    var cosP = Math.cos(pitch), sinP = Math.sin(pitch);
+    var y2 = n.y * cosP - z1 * sinP;
+    var z2 = n.y * sinP + z1 * cosP;
+    return { x: x1, y: y2, z: z2 };
+  }
+
+  function drawCoin(cx, cy, size) {
+    var sx = Math.cos(coinAngle);
+    var img = sx >= 0 ? coinFrontImg : coinBackImg;
+    var w2 = size * Math.max(Math.abs(sx), 0.05);
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,.35)";
+    ctx.shadowBlur = 14 * DPR;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, w2 / 2, size / 2, 0, 0, Math.PI * 2);
+    ctx.closePath();
+    ctx.fillStyle = "#fff";
+    ctx.fill();
+    ctx.shadowColor = "transparent";
+    ctx.clip();
+    if (img.complete && img.naturalWidth) {
+      var iw = w2 * 0.86, ih = size * 0.86;
+      ctx.drawImage(img, cx - iw / 2, cy - ih / 2, iw, ih);
+    }
+    ctx.restore();
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, w2 / 2, size / 2, 0, 0, Math.PI * 2);
+    ctx.strokeStyle = RING_COLORS.staff;
+    ctx.lineWidth = 2 * DPR;
+    ctx.stroke();
+  }
+
+  var lastItems = [];
+  function draw() {
+    var w = canvas.width, h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+    var cx = w / 2, cy = h / 2;
+    var baseR = Math.min(w, h) * 0.48 * zoom;
+    var nodeBase = Math.min(w, h) * 0.068 * zoom;
+    var projected = nodes.map(function (n) {
+      var r = rotated(n);
+      var f = FOCAL / (FOCAL - r.z);
+      return { sx: cx + r.x * baseR * f, sy: cy + r.y * baseR * f, scale: f, z: r.z };
+    });
+
+    if (showLinks) {
+      edges.forEach(function (e) {
+        if (!nodeVisible(nodes[e[0]]) || !nodeVisible(nodes[e[1]])) return;
+        var a = projected[e[0]], b = projected[e[1]];
+        var avgScale = (a.scale + b.scale) / 2;
+        var alpha = clamp(0.08 + ((avgScale - 0.65) / 0.85) * 0.25, 0.05, 0.33);
+        ctx.beginPath();
+        ctx.moveTo(a.sx, a.sy);
+        ctx.lineTo(b.sx, b.sy);
+        ctx.strokeStyle = "rgba(" + linkRgb.r + "," + linkRgb.g + "," + linkRgb.b + "," + alpha + ")";
+        ctx.lineWidth = 1 * DPR;
+        ctx.stroke();
+      });
+      staffIndices.forEach(function (i) {
+        if (!nodeVisible(nodes[i])) return;
+        var a = projected[i];
+        var alpha = clamp(0.1 + ((a.scale - 0.65) / 0.85) * 0.25, 0.06, 0.35);
+        ctx.beginPath();
+        ctx.moveTo(a.sx, a.sy);
+        ctx.lineTo(cx, cy);
+        ctx.strokeStyle = "rgba(" + goldRgb.r + "," + goldRgb.g + "," + goldRgb.b + "," + alpha + ")";
+        ctx.lineWidth = 1 * DPR;
+        ctx.stroke();
+      });
+    }
+
+    var coinSize = Math.min(w, h) * 0.16 * zoom;
+
+    var order = [];
+    nodes.forEach(function (n, i) { if (nodeVisible(n)) order.push({ kind: "node", i: i, z: projected[i].z }); });
+    order.push({ kind: "coin", z: 0 });
+    order.sort(function (a, b) { return a.z - b.z; });
+    var items = [];
+    order.forEach(function (entry) {
+      if (entry.kind === "coin") { drawCoin(cx, cy, coinSize); return; }
+      var i = entry.i;
+      var it = projected[i];
+      var n = nodes[i];
+      var size = nodeBase * it.scale;
+      var alpha = clamp(0.3 + ((it.scale - 0.65) / 0.85) * 0.7, 0.3, 1);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      ctx.arc(it.sx, it.sy, size / 2, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.clip();
+      if (n.img.complete && n.img.naturalWidth) {
+        ctx.drawImage(n.img, it.sx - size / 2, it.sy - size / 2, size, size);
+      } else {
+        ctx.fillStyle = "#2f6b45";
+        ctx.fill();
+      }
+      ctx.restore();
+      ctx.beginPath();
+      ctx.arc(it.sx, it.sy, size / 2, 0, Math.PI * 2);
+      ctx.strokeStyle = RING_COLORS[n.category] || "rgba(255,255,255,.55)";
+      ctx.lineWidth = (n.role === "staff" ? 2 : 1.2) * DPR;
+      ctx.stroke();
+      items.push({ idx: i, sx: it.sx, sy: it.sy, scale: it.scale, z: it.z, name: n.name, role: n.role, category: n.category, img: n.img });
+    });
+    lastItems = items;
+  }
+
+  var lastTime = null;
+  function tick(now) {
+    if (lastTime == null) lastTime = now;
+    var dt = (now - lastTime) / 1000;
+    lastTime = now;
+    if (!reduceMotion) {
+      if (Object.keys(pointers).length === 0) yaw += dt * 0.15;
+      coinAngle += dt * (2 * Math.PI / 7);
+    }
+    draw();
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  var pointers = {};
+  var dragLast = null, moved = false, pinchStartDist = null;
+  function twoPointerDist() {
+    var ids = Object.keys(pointers);
+    var p1 = pointers[ids[0]], p2 = pointers[ids[1]];
+    return Math.hypot(p1.x - p2.x, p1.y - p2.y);
+  }
+  canvas.addEventListener("pointerdown", function (e) {
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    var ids = Object.keys(pointers);
+    if (ids.length === 1) { dragLast = { x: e.clientX, y: e.clientY }; moved = false; }
+    else if (ids.length === 2) { pinchStartDist = twoPointerDist(); }
+  });
+  canvas.addEventListener("pointermove", function (e) {
+    if (!(e.pointerId in pointers)) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    var ids = Object.keys(pointers);
+    if (ids.length === 2) {
+      var d = twoPointerDist();
+      if (pinchStartDist) zoom = clamp(zoom * (d / pinchStartDist), 0.5, 2.3);
+      pinchStartDist = d;
+    } else if (ids.length === 1 && dragLast) {
+      var dx = e.clientX - dragLast.x, dy = e.clientY - dragLast.y;
+      if (Math.hypot(dx, dy) > 4) moved = true;
+      yaw += dx * 0.006;
+      pitch = clamp(pitch + dy * 0.006, -1.3, 1.3);
+      dragLast = { x: e.clientX, y: e.clientY };
+    }
+  });
+  canvas.addEventListener("pointerup", function (e) {
+    var wasSingle = Object.keys(pointers).length === 1;
+    if (wasSingle && !moved) hitTest(e.clientX, e.clientY);
+    delete pointers[e.pointerId];
+    dragLast = null; pinchStartDist = null;
+  });
+  canvas.addEventListener("pointercancel", function (e) {
+    delete pointers[e.pointerId]; dragLast = null; pinchStartDist = null;
+  });
+  canvas.addEventListener("wheel", function (e) {
+    e.preventDefault();
+    zoom = clamp(zoom * (e.deltaY > 0 ? 0.92 : 1.08), 0.5, 2.3);
+  }, { passive: false });
+
+  function hitTest(x, y) {
+    var rect = canvas.getBoundingClientRect();
+    var px = (x - rect.left) * (canvas.width / rect.width);
+    var py = (y - rect.top) * (canvas.height / rect.height);
+    var minDim = Math.min(canvas.width, canvas.height);
+    var best = null, bestDist = Infinity;
+    for (var i = 0; i < lastItems.length; i++) {
+      var it = lastItems[i];
+      if (it.scale < 1) continue;
+      var size = minDim * 0.068 * zoom * it.scale;
+      var r = Math.max(size / 2, minDim * 0.03) * 1.5;
+      var dx = px - it.sx, dy = py - it.sy;
+      var dist = Math.hypot(dx, dy);
+      if (dist < r && dist < bestDist) { bestDist = dist; best = it; }
+    }
+    if (best) openOverlay(best);
+  }
+
+  var overlay = document.getElementById("overlay");
+  var oImg = document.getElementById("overlay-img");
+  var oName = document.getElementById("overlay-name");
+  var oSub = document.getElementById("overlay-sub");
+  var oHint = document.getElementById("overlay-hint");
+  var overlayList = [], overlayIndex = 0;
+
+  function renderOverlay() {
+    var n = nodes[overlayList[overlayIndex]];
+    oImg.src = n.img.src;
+    oName.textContent = n.name;
+    oSub.textContent = n.role === "staff" ? (STAFF_TITLES[n.name] || "Staff") : "Giocatore · " + (CATEGORY_LABELS[n.category] || n.category);
+    oHint.hidden = overlayList.length < 2;
+  }
+  function openOverlay(it) {
+    overlayList = personGroups[it.name] || [it.idx];
+    overlayIndex = overlayList.indexOf(it.idx);
+    if (overlayIndex < 0) overlayIndex = 0;
+    renderOverlay();
+    overlay.hidden = false;
+  }
+  function showNextConnected() {
+    if (overlayList.length < 2) return;
+    overlayIndex = (overlayIndex + 1) % overlayList.length;
+    renderOverlay();
+  }
+  function showPrevConnected() {
+    if (overlayList.length < 2) return;
+    overlayIndex = (overlayIndex - 1 + overlayList.length) % overlayList.length;
+    renderOverlay();
+  }
+  document.getElementById("overlay-close").addEventListener("click", function () { overlay.hidden = true; });
+  overlay.addEventListener("click", function (e) { if (e.target === overlay && !overlaySwiped) overlay.hidden = true; });
+  document.addEventListener("keydown", function (e) {
+    if (overlay.hidden) return;
+    if (e.key === "Escape") overlay.hidden = true;
+    else if (e.key === "ArrowUp") showNextConnected();
+    else if (e.key === "ArrowDown") showPrevConnected();
+  });
+
+  var overlayStartY = null, overlaySwiped = false;
+  overlay.addEventListener("pointerdown", function (e) { overlayStartY = e.clientY; overlaySwiped = false; });
+  overlay.addEventListener("pointermove", function (e) {
+    if (overlayStartY == null) return;
+    if (Math.abs(e.clientY - overlayStartY) > 10) overlaySwiped = true;
+  });
+  overlay.addEventListener("pointerup", function (e) {
+    if (overlayStartY != null) {
+      var dy = e.clientY - overlayStartY;
+      if (dy < -40) { showNextConnected(); overlaySwiped = true; }
+      else if (dy > 40) { showPrevConnected(); overlaySwiped = true; }
+    }
+    overlayStartY = null;
+  });
+})();
+</script>
+
+</body>
+</html>
