@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Statistiche — Rugby Borgo 2026/27</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-borgo-32.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="favicon-borgo-180.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+  /* Come la lavagna Convocazioni: una scheda per atleta con la posizione nel riquadro verde a sinistra;
+     sopra i totali di squadra e due righe di bottoni che riordinano la lista */
+  :root {
+    --bg: #eef1ec; --surface: #ffffff; --ink: #15201a; --ink-soft: #4f5d54; --ink-faint: #7f8c83; --line: #d3dbd0;
+    --turf: #1f5a3a; --on-turf: #ffffff; --giallo: #e8b400; --rosso: #c0392b;
+    --font-display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+    --font-body: "Barlow", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg: #0d1611; --surface: #142019; --ink: #e8efe9; --ink-soft: #a9b8ad; --ink-faint: #74847a; --line: #22352a; --turf: #4fae78; --on-turf: #0d1611; --giallo: #f0c43a; --rosso: #f0857a; color-scheme: dark; }
+  }
+  :root[data-theme="dark"] { --bg: #0d1611; --surface: #142019; --ink: #e8efe9; --ink-soft: #a9b8ad; --ink-faint: #74847a; --line: #22352a; --turf: #4fae78; --on-turf: #0d1611; --giallo: #f0c43a; --rosso: #f0857a; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.35; }
+  .sb { max-width: 46rem; margin-inline: auto; padding-block: 12px 32px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 12px; }
+  .sb-head { position: relative; padding-right: 9.6rem; min-height: 4.35rem; }
+  .sb-loghi { position: absolute; top: 0; right: 0; display: flex; gap: 0.5rem; align-items: center; }
+  .sb-loghi img { height: 4.35rem; width: auto; max-width: 4.5rem; object-fit: contain; border-radius: 0.3rem; }
+  .sb h1 { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 1.9rem; line-height: 1.05; text-transform: uppercase; color: var(--turf); text-wrap: balance; }
+  .sb-tot { margin: 4px 0 0; font-size: 0.86rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .sb-tot b { color: var(--ink); }
+  .sb-agg { margin: 2px 0 0; font-size: 0.78rem; color: var(--ink-faint); }
+  /* tasto di ritorno a BorgoFiumi: visibile solo se si arriva da lì (?da=home) */
+  .sb-home-row { display: flex; justify-content: flex-end; margin: -4px 0 -2px; }
+  .sb-home-row[hidden] { display: none; }
+  .sb-home { font-family: var(--font-body); font-size: 15px; font-weight: 800; color: var(--turf);
+    text-decoration: none; border: 1.5px solid var(--turf); background: rgba(31,90,58,.08); border-radius: 999px; padding: 9px 18px; }
+
+  body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+  .sb-bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 2; background: var(--bg); padding-block: 6px; display: flex; flex-direction: column; gap: 6px; border-bottom: 1px solid var(--line); }
+  .sb-bar small { font-size: 0.8rem; color: var(--ink-faint); font-weight: 600; }
+  /* due righe di bottoni, ogni riga divisa in parti uguali */
+  .sb-sort { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.3rem; }
+  .sb-sort button { font: inherit; font-size: 0.8rem; font-weight: 700; padding: 0.35rem 0.2rem; line-height: 1.15; border-radius: 0.5rem; min-width: 0; border: 1px solid var(--line); background: var(--surface); color: var(--ink-soft); cursor: pointer; }
+  .sb-sort button[aria-pressed="true"] { background: var(--turf); border-color: var(--turf); color: var(--on-turf); }
+  .sb-bar input { font: inherit; font-size: 1rem; padding: 0.4rem 0.6rem; border: 1px solid var(--line); border-radius: 0.5rem; background: var(--surface); color: var(--ink); min-width: 0; }
+  :focus-visible { outline: 2px solid var(--giallo); outline-offset: 2px; }
+
+  .sb-list { display: flex; flex-direction: column; gap: 0.35rem; counter-reset: pos; }
+  .sb-r { counter-increment: pos; position: relative; z-index: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem 0.6rem;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 0.5rem; padding: 0.4rem 0.6rem 0.45rem 2.9rem; min-height: 3.7rem;
+    font-size: 0.83rem; font-variant-numeric: tabular-nums; color: var(--ink-soft); cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+  /* sfondo proporzionale al valore ordinato: dietro al testo, spigolo destro arrotondato come la card */
+  .sb-rbar { position: absolute; top: 0; left: 0; bottom: 0; z-index: -1; border-radius: 0.5rem;
+    background: linear-gradient(to right, rgb(228,245,233), rgb(130,180,150)); }
+  /* posizione nella lista, come il numero di maglia in lavagna */
+  .sb-r::before { content: counter(pos); position: absolute; left: 0; top: 0; bottom: 0; width: 2.35rem; border-radius: 0.45rem 0 0 0.45rem;
+    background: var(--turf); color: var(--on-turf); display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-weight: 800; font-size: 1.25rem; }
+  .sb-r::after { content: ""; order: 4; flex-basis: 100%; height: 0; }
+  .sb-r span { white-space: nowrap; order: 3; }
+  .sb-r span[data-l]::before { content: attr(data-l); font-family: var(--font-display); font-weight: 700; color: var(--turf); margin-right: 0.15rem; }
+  .sb-r .c-atleta { order: 1; flex-basis: 100%; font-size: 0.98rem; font-weight: 700; color: var(--ink); white-space: normal; }
+  .sb-r .c-categoria { order: 2; font-family: var(--font-display); font-weight: 700; background: var(--bg); color: var(--ink); border-radius: 0.25rem; padding: 0 0.3rem; }
+  .sb-r .c-tot { margin-left: -0.6rem; }
+  .sb-r .c-tot::before { content: "/"; }
+  .sb-r .c-visite[data-l]::before { color: var(--rosso); font-family: var(--font-body); font-weight: 900; }
+  .sb-r .c-rossi, .sb-r .c-gialli, .sb-r .c-mete, .sb-r .c-punti, .sb-r .c-minuti { order: 5; }
+  .sb-r .c-rossi::before { content: ""; display: inline-block; width: 0.38rem; height: 0.58rem; border-radius: 1px; background: var(--rosso); margin-right: 0.25rem; vertical-align: -1px; }
+  .sb-r .c-gialli::before { content: ""; display: inline-block; width: 0.38rem; height: 0.58rem; border-radius: 1px; background: var(--giallo); margin-right: 0.25rem; vertical-align: -1px; }
+  .sb-r .c-minuti { flex: 1 1 7rem; display: flex; align-items: center; gap: 0.3rem; }
+  .sb-mbar { flex: 1; height: 0.4rem; border-radius: 3px; background: var(--line); overflow: hidden; }
+  .sb-mbar i { display: block; height: 100%; background: var(--turf); border-radius: 3px; }
+  .sb-r .on { color: var(--ink); font-weight: 800; font-size: 2em; }
+  .sb-empty { padding: 20px; text-align: center; color: var(--ink-faint); font-size: 0.86rem; }
+  .sb-leg { font-size: 0.86rem; color: var(--ink-faint); margin: 0; }
+
+  /* ---- scheda radar: doppio tocco su un giocatore ---- */
+  .radar-ov { position: fixed; inset: 0; z-index: 40; background: rgba(10, 16, 12, .5); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .radar-ov[hidden] { display: none; }
+  .radar-card { background: var(--surface); border-radius: 1rem; padding: 1.1rem 1.2rem 1.3rem; width: min(23rem, 100%); max-height: 88vh; overflow-y: auto; box-shadow: 0 16px 40px rgba(0,0,0,.35); }
+  .radar-card h2 { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 1.35rem; text-transform: uppercase; color: var(--turf); line-height: 1.1; }
+  .radar-card .radar-cat { margin: 2px 0 0; font-size: 0.8rem; color: var(--ink-faint); }
+  .radar-svg { display: block; margin: 0.6rem auto; max-width: 100%; }
+  .radar-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 0.3rem 0.9rem; font-size: 0.78rem; color: var(--ink-soft); margin-top: 0.3rem; }
+  .radar-legend b { color: var(--ink); }
+  .radar-close { appearance: none; border: 1px solid var(--line); background: var(--bg); color: var(--ink-soft); font: inherit; font-weight: 700; font-size: 0.9rem;
+    padding: 0.5rem; border-radius: 0.5rem; cursor: pointer; margin-top: 0.9rem; width: 100%; }
+  @media (min-width: 640px) { .sb-r { font-size: 0.92rem; } .sb-r .c-atleta { font-size: 1.09rem; } .sb-sort button { font-size: 0.9rem; } }
+  @media (max-width: 380px) { .sb-head { padding-right: 7.4rem; } .sb-loghi img { height: 3.4rem; max-width: 3.5rem; } .sb h1 { font-size: 1.6rem; } }
+</style>
+</head>
+<body>
+
+<div class="sb">
+  <div class="sb-home-row" id="homeRow" hidden>
+    <a class="sb-home" href="index.html">&lsaquo; BorgoFiumi</a>
+  </div>
+  <header class="sb-head">
+    <div class="sb-loghi" id="loghi"></div>
+    <h1>Statistiche Borgo</h1>
+    <p class="sb-tot" id="tot">Caricamento…</p>
+    <p class="sb-agg" id="agg"></p>
+  </header>
+
+  <div class="sb-bar">
+    <small>Ordina per</small>
+    <div class="sb-sort" role="group" aria-label="Ordina la lista per">
+      <button type="button" data-sort="minuti" aria-pressed="true">Minuti</button>
+      <button type="button" data-sort="allUltimi" aria-pressed="false">All. ultimi</button>
+      <button type="button" data-sort="allStagione" aria-pressed="false">All. totali</button>
+      <button type="button" data-sort="partite" aria-pressed="false">Partite</button>
+      <button type="button" data-sort="partiteB" aria-pressed="false">In B</button>
+      <button type="button" data-sort="partiteC" aria-pressed="false">In C</button>
+      <button type="button" data-sort="amichevoli" aria-pressed="false">Amiche&shy;voli</button>
+      <button type="button" data-sort="volte23" aria-pressed="false">23°</button>
+      <button type="button" data-sort="rossi" aria-pressed="false">Rossi</button>
+      <button type="button" data-sort="gialli" aria-pressed="false">Gialli</button>
+      <button type="button" data-sort="punti" aria-pressed="false">Punti</button>
+      <button type="button" data-sort="mete" aria-pressed="false">Mete</button>
+      <button type="button" data-sort="visite" aria-pressed="false">Visite fisio</button>
+    </div>
+    <input id="cerca" type="search" placeholder="Cerca atleta" aria-label="Cerca atleta" autocomplete="off">
+  </div>
+
+  <div class="sb-list" id="lista"></div>
+  <p class="sb-empty" id="nessuno" hidden>Nessun atleta trovato. Cambia la ricerca.</p>
+  <p class="sb-leg">A.ult. = presenze agli ultimi allenamenti · A.tot. = presenze da inizio stagione · T partite totali · B serie B · C serie C · A amichevoli · 23 volte 23° · ✚ = visite dal fisioterapista · ▮ rossi e gialli · M mete · P punti (B + C) · barra verde = minuti, piena per chi ha giocato di più. Doppio tocco su un giocatore per il radar.</p>
+</div>
+
+<div class="radar-ov" id="radarOv" hidden role="dialog" aria-modal="true" aria-labelledby="radarNome">
+  <div class="radar-card">
+    <h2 id="radarNome"></h2>
+    <p class="radar-cat" id="radarCat"></p>
+    <svg class="radar-svg" id="radarSvg" width="280" height="280" viewBox="0 0 280 280"></svg>
+    <div class="radar-legend" id="radarLegenda"></div>
+    <button type="button" class="radar-close" id="radarChiudi">Chiudi</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  if (new URLSearchParams(location.search).get("da") === "home") {
+    var homeRow = document.getElementById("homeRow");
+    if (homeRow) homeRow.hidden = false;
+  }
+  var fmt = new Intl.NumberFormat("it-IT");
+  var RIGHE = [], vista = { campo: "minuti", testo: "" }, ultimoTocco = { atleta: null, t: 0 };
+  // celle della scheda: campo, etichetta davanti al numero, classe
+  var CELLE = [["atleta", ""], ["categoria", ""], ["allUltimi", "A.ult."], ["allUltimiTot", "", "c-tot"], ["allStagione", "A.tot."], ["allStagioneTot", "", "c-tot"],
+    ["partite", "T"], ["partiteB", "B"], ["partiteC", "C"], ["amichevoli", "A"], ["volte23", "23"], ["visite", "✚"],
+    ["rossi", ""], ["gialli", ""], ["mete", "M"], ["punti", "P"], ["minuti", ""]];
+  function $(id) { return document.getElementById(id); }
+  function somma(k) { return RIGHE.reduce(function (s, r) { return s + (+r[k] || 0); }, 0); }
+
+  // ---- radar del giocatore: 7 assi, ciascuno normalizzato 0..1 sul massimo di squadra ----
+  var ASSI = [
+    { label: "Minuti", get: function (r) { return +r.minuti || 0; }, testo: function (r) { return fmt.format(+r.minuti || 0) + "'"; } },
+    { label: "Partite", get: function (r) { return +r.partite || 0; }, testo: function (r) { return fmt.format(+r.partite || 0); } },
+    { label: "Mete", get: function (r) { return +r.mete || 0; }, testo: function (r) { return fmt.format(+r.mete || 0); } },
+    { label: "Punti", get: function (r) { return +r.punti || 0; }, testo: function (r) { return fmt.format(+r.punti || 0); } },
+    { label: "Pres. stagione", get: function (r) { return (+r.allStagioneTot) > 0 ? (+r.allStagione || 0) / r.allStagioneTot : 0; }, max: 1,
+      testo: function (r) { return (+r.allStagione || 0) + "/" + (+r.allStagioneTot || 0); } },
+    { label: "Pres. ultimi", get: function (r) { return (+r.allUltimiTot) > 0 ? (+r.allUltimi || 0) / r.allUltimiTot : 0; }, max: 1,
+      testo: function (r) { return (+r.allUltimi || 0) + "/" + (+r.allUltimiTot || 0); } },
+    { label: "Disciplina", get: function (r) { return -((+r.rossi || 0) * 2 + (+r.gialli || 0)); },
+      testo: function (r) { var ro = +r.rossi || 0, gi = +r.gialli || 0; return !ro && !gi ? "nessuna sanzione" : (ro ? ro + " rossi " : "") + (gi ? gi + " gialli" : ""); } }
+  ];
+  // punto i-esimo sulla circonferenza (0 = in alto, in senso orario), raggio in proporzione alla quota 0..1
+  function puntoRadar(i, n, quota, cx, cy, raggio) {
+    var ang = -Math.PI / 2 + i * (2 * Math.PI / n);
+    return [cx + Math.cos(ang) * raggio * quota, cy + Math.sin(ang) * raggio * quota];
+  }
+  function apriRadar(r) {
+    var n = ASSI.length, cx = 140, cy = 132, raggio = 95;
+    // quota 0..1 di ciascun asse: per i campi con "max" fisso (le presenze, già frazioni) si usa quello,
+    // per gli altri (minuti/partite/mete/punti/disciplina) la quota è relativa al massimo della squadra
+    var quote = ASSI.map(function (a) {
+      if (a.max) return Math.max(0, Math.min(1, a.get(r) / a.max));
+      var valori = RIGHE.map(a.get), v = a.get(r);
+      var mx = Math.max.apply(null, valori.concat(0)), mn = Math.min.apply(null, valori.concat(0));
+      return mx > mn ? (v - mn) / (mx - mn) : 1;
+    });
+    // griglia: 3 poligoni concentrici + assi
+    var griglia = "";
+    [0.33, 0.66, 1].forEach(function (f) {
+      var pts = [];
+      for (var i = 0; i < n; i++) pts.push(puntoRadar(i, n, f, cx, cy, raggio).join(","));
+      griglia += '<polygon points="' + pts.join(" ") + '" fill="none" stroke="var(--line)" stroke-width="1"/>';
+    });
+    for (var i = 0; i < n; i++) {
+      var p = puntoRadar(i, n, 1, cx, cy, raggio);
+      griglia += '<line x1="' + cx + '" y1="' + cy + '" x2="' + p[0] + '" y2="' + p[1] + '" stroke="var(--line)" stroke-width="1"/>';
+    }
+    // poligono del giocatore
+    var pts = quote.map(function (q, i) { return puntoRadar(i, n, Math.max(q, 0.03), cx, cy, raggio).join(","); });
+    var poligono = '<polygon points="' + pts.join(" ") + '" fill="rgba(31,90,58,.35)" stroke="var(--turf)" stroke-width="2.5"/>' +
+      quote.map(function (q, i) { var p = puntoRadar(i, n, Math.max(q, 0.03), cx, cy, raggio); return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="3" fill="var(--turf)"/>'; }).join("");
+    // etichette assi, leggermente oltre il raggio massimo
+    var etichette = "";
+    for (var i = 0; i < n; i++) {
+      var p = puntoRadar(i, n, 1.16, cx, cy, raggio);
+      var ancora = p[0] < cx - 8 ? "end" : (p[0] > cx + 8 ? "start" : "middle");
+      etichette += '<text x="' + p[0] + '" y="' + p[1] + '" text-anchor="' + ancora + '" dominant-baseline="middle" font-size="10.5" font-weight="700" fill="var(--ink-soft)">' + ASSI[i].label + '</text>';
+    }
+    $("radarSvg").innerHTML = griglia + poligono + etichette;
+    $("radarNome").textContent = r.atleta;
+    $("radarCat").textContent = r.categoria ? "Categoria " + r.categoria : "";
+    $("radarLegenda").innerHTML = ASSI.map(function (a) { return "<span>" + a.label + "</span><b>" + a.testo(r) + "</b>"; }).join("");
+    $("radarOv").hidden = false;
+  }
+  function chiudiRadar() { $("radarOv").hidden = true; }
+  $("radarChiudi").addEventListener("click", chiudiRadar);
+  $("radarOv").addEventListener("click", function (e) { if (e.target === $("radarOv")) chiudiRadar(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("radarOv").hidden) chiudiRadar(); });
+
+  function disegna() {
+    var t = vista.testo.trim().toLowerCase(), k = vista.campo;
+    var maxMin = Math.max.apply(null, RIGHE.map(function (r) { return +r.minuti || 0; }).concat(1));
+    var maxK = Math.max.apply(null, RIGHE.map(function (r) { return +r[k] || 0; }).concat(1));
+    var scelte = RIGHE.filter(function (r) { return !t || String(r.atleta).toLowerCase().indexOf(t) >= 0; })
+      .sort(function (a, b) { return (+b[k] || 0) - (+a[k] || 0) || (+b.minuti || 0) - (+a.minuti || 0) || String(a.atleta).localeCompare(String(b.atleta), "it"); });
+    var lista = $("lista");
+    lista.replaceChildren.apply(lista, scelte.map(function (r) {
+      var div = document.createElement("div");
+      div.className = "sb-r";
+      // sfondo: barra a larghezza proporzionale al valore del campo ordinato (0 = niente, max = piena)
+      var sfondo = document.createElement("span");
+      sfondo.className = "sb-rbar";
+      sfondo.style.width = Math.round((+r[k] || 0) / maxK * 100) + "%";
+      div.appendChild(sfondo);
+      CELLE.forEach(function (c) {
+        var el = document.createElement("span"), v = r[c[0]];
+        el.className = "c-" + c[0] + (c[2] ? " " + c[2] : "") + (c[0] === k ? " on" : "");
+        if (c[1]) el.setAttribute("data-l", c[1]);
+        if (c[0] === "atleta" || c[0] === "categoria") el.textContent = v;
+        else if (c[0] === "minuti") {
+          var bar = document.createElement("span"), fill = document.createElement("i");
+          bar.className = "sb-mbar"; fill.style.width = Math.round((+v || 0) / maxMin * 100) + "%";
+          bar.appendChild(fill); el.append(bar, fmt.format(+v || 0) + "'");
+        } else el.textContent = fmt.format(+v || 0);
+        div.appendChild(el);
+      });
+      // doppio tocco "a mano" (non il dblclick nativo, poco affidabile su tocco): due clic/tocchi sullo stesso giocatore entro 450ms
+      div.addEventListener("click", function () {
+        var ora = Date.now();
+        if (ultimoTocco.atleta === r.atleta && ora - ultimoTocco.t < 450) { ultimoTocco = { atleta: null, t: 0 }; apriRadar(r); }
+        else ultimoTocco = { atleta: r.atleta, t: ora };
+      });
+      return div;
+    }));
+    $("nessuno").hidden = scelte.length > 0;
+  }
+
+  document.querySelectorAll(".sb-sort button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      vista.campo = b.getAttribute("data-sort");
+      document.querySelectorAll(".sb-sort button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+      disegna();
+    });
+  });
+  $("cerca").addEventListener("input", function () { vista.testo = this.value; disegna(); });
+
+  function json(url) { return fetch(url, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
+  json("loghi.json").then(function (l) {
+    [["borgo", "Rugby Borgo"], ["fiumicello", "Rugby Fiumicello"]].forEach(function (x) {
+      if (!l[x[0]]) return;
+      var img = new Image(); img.src = l[x[0]]; img.alt = x[1]; $("loghi").appendChild(img);
+    });
+  }).catch(function () {});
+  json("statistiche.json").then(function (d) {
+    RIGHE = d.rows || [];
+    $("tot").innerHTML = "Squadra, Serie B + C: <b>" + fmt.format(somma("mete")) + "</b> mete · <b>" + fmt.format(somma("punti")) + "</b> punti · <b>" +
+      fmt.format(somma("gialli")) + "</b> gialli · <b>" + fmt.format(somma("rossi")) + "</b> rossi · <b>" + fmt.format(somma("minuti")) + "</b> minuti giocati";
+    $("agg").textContent = "Aggiornato il " + (d.aggiornato || "") + " · " + (d.fonte || "");
+    disegna();
+  }).catch(function () { $("tot").textContent = "Dati non disponibili: riprova più tardi."; });
+})();
+</script>
+</body>
+</html>
