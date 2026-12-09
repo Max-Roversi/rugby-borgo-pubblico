@@ -102,14 +102,13 @@
 
   /* ---- Header ---- */
   .head {
-    position: relative;
     padding: calc(18px + var(--safe-t)) 18px 14px;
     background: linear-gradient(180deg, var(--turf-strong), var(--turf));
     color: #f7fbf8;
   }
   /* tasto di ritorno a BorgoFiumi: visibile solo se si arriva da lì (?da=home) */
   .head__home {
-    position: absolute; top: calc(16px + var(--safe-t)); right: 18px;
+    flex: none;
     color: #f7fbf8; text-decoration: none; font-size: 15px; font-weight: 800;
     border: 1.5px solid rgba(247,251,248,.6); background: rgba(247,251,248,.12);
     border-radius: 999px; padding: 9px 18px; white-space: nowrap;
@@ -352,7 +351,7 @@
   /* ---- Brand / logo ---- */
   .head__brand { display: flex; align-items: center; gap: 12px; }
   .logo-badge {
-    flex: none; width: 63px; height: 63px; border-radius: 50%;
+    flex: none; width: 57px; height: 57px; border-radius: 50%;
     background: #fff; display: flex; align-items: center; justify-content: center;
     box-shadow: var(--shadow); overflow: hidden;
   }
@@ -419,9 +418,8 @@
 
 <div class="app" id="app">
   <div class="head">
-    <a class="head__home" id="headHome" href="index.html" hidden>&lsaquo; BorgoFiumi</a>
     <div class="head__brand">
-      
+      <a class="head__home" id="headHome" href="index.html" hidden>&lsaquo; BorgoFiumi</a>
       <div class="head__text">
         <div class="head__eyebrow">Rugby Borgo <span class="dot"></span> ASD Rugby Fiumicello</div>
         <h1 class="head__title">Calendario Rugby Borgo 2026/27</h1>

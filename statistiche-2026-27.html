@@ -25,18 +25,19 @@
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.35; }
   .sb { max-width: 46rem; margin-inline: auto; padding-block: 12px 32px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 12px; }
-  .sb-head { position: relative; padding-right: 9.6rem; min-height: 4.35rem; }
-  .sb-loghi { position: absolute; top: 0; right: 0; display: flex; gap: 0.5rem; align-items: center; }
-  .sb-loghi img { height: 4.35rem; width: auto; max-width: 4.5rem; object-fit: contain; border-radius: 0.3rem; }
+  .sb-head { display: flex; align-items: center; gap: 12px; }
+  .sb-text { min-width: 0; flex: 1; }
+  .sb-loghi { flex: none; display: flex; gap: 0.5rem; align-items: center; }
+  .sb-loghi img { flex: none; width: 57px; height: 57px; border-radius: 50%; background: #fff;
+    object-fit: contain; padding: 4px; box-sizing: border-box; box-shadow: 0 2px 6px rgba(0,0,0,.18); }
   .sb h1 { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 1.9rem; line-height: 1.05; text-transform: uppercase; color: var(--turf); text-wrap: balance; }
   .sb-tot { margin: 4px 0 0; font-size: 0.86rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
   .sb-tot b { color: var(--ink); }
   .sb-agg { margin: 2px 0 0; font-size: 0.78rem; color: var(--ink-faint); }
   /* tasto di ritorno a BorgoFiumi: visibile solo se si arriva da lì (?da=home) */
-  .sb-home-row { display: flex; justify-content: flex-end; margin: -4px 0 -2px; }
-  .sb-home-row[hidden] { display: none; }
-  .sb-home { font-family: var(--font-body); font-size: 15px; font-weight: 800; color: var(--turf);
-    text-decoration: none; border: 1.5px solid var(--turf); background: rgba(31,90,58,.08); border-radius: 999px; padding: 9px 18px; }
+  .sb-home { flex: none; font-family: var(--font-body); font-size: 15px; font-weight: 800; color: var(--turf);
+    text-decoration: none; border: 1.5px solid var(--turf); background: rgba(31,90,58,.08); border-radius: 999px; padding: 9px 18px; white-space: nowrap; }
+  .sb-home[hidden] { display: none; }
 
   body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
   .sb-bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 2; background: var(--bg); padding-block: 6px; display: flex; flex-direction: column; gap: 6px; border-bottom: 1px solid var(--line); }
@@ -88,21 +89,21 @@
   .radar-close { appearance: none; border: 1px solid var(--line); background: var(--bg); color: var(--ink-soft); font: inherit; font-weight: 700; font-size: 0.9rem;
     padding: 0.5rem; border-radius: 0.5rem; cursor: pointer; margin-top: 0.9rem; width: 100%; }
   @media (min-width: 640px) { .sb-r { font-size: 0.92rem; } .sb-r .c-atleta { font-size: 1.09rem; } .sb-sort button { font-size: 0.9rem; } }
-  @media (max-width: 380px) { .sb-head { padding-right: 7.4rem; } .sb-loghi img { height: 3.4rem; max-width: 3.5rem; } .sb h1 { font-size: 1.6rem; } }
+  @media (max-width: 380px) { .sb-loghi img { width: 46px; height: 46px; } .sb h1 { font-size: 1.6rem; } }
 </style>
 </head>
 <body>
 
 <div class="sb">
   <header class="sb-head">
+    <a class="sb-home" id="homeBtn" href="index.html" hidden>&lsaquo; BorgoFiumi</a>
+    <div class="sb-text">
+      <h1>Statistiche Borgo</h1>
+      <p class="sb-tot" id="tot">Caricamento…</p>
+      <p class="sb-agg" id="agg"></p>
+    </div>
     <div class="sb-loghi" id="loghi"></div>
-    <h1>Statistiche Borgo</h1>
-    <p class="sb-tot" id="tot">Caricamento…</p>
-    <p class="sb-agg" id="agg"></p>
   </header>
-  <div class="sb-home-row" id="homeRow" hidden>
-    <a class="sb-home" href="index.html">&lsaquo; BorgoFiumi</a>
-  </div>
 
   <div class="sb-bar">
     <small>Ordina per</small>
@@ -143,8 +144,8 @@
 (function () {
   "use strict";
   if (new URLSearchParams(location.search).get("da") === "home") {
-    var homeRow = document.getElementById("homeRow");
-    if (homeRow) homeRow.hidden = false;
+    var homeBtn = document.getElementById("homeBtn");
+    if (homeBtn) homeBtn.hidden = false;
   }
   var fmt = new Intl.NumberFormat("it-IT");
   var RIGHE = [], vista = { campo: "minuti", testo: "" }, ultimoTocco = { atleta: null, t: 0 };
