@@ -25,9 +25,9 @@
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.35; }
   .sb { max-width: 46rem; margin-inline: auto; padding-block: 12px 32px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 12px; }
-  .sb-head { display: flex; align-items: center; gap: 12px; }
-  .sb-text { min-width: 0; flex: 1; }
-  .sb-loghi { flex: none; display: flex; gap: 0.5rem; align-items: center; }
+  .sb-head { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 12px; }
+  .sb-text { min-width: 150px; flex: 1 1 150px; }
+  .sb-loghi { flex: none; display: flex; gap: 0.5rem; align-items: center; margin-left: auto; }
   .sb-loghi img { flex: none; width: 57px; height: 57px; border-radius: 50%; background: #fff;
     object-fit: contain; padding: 4px; box-sizing: border-box; box-shadow: 0 2px 6px rgba(0,0,0,.18); }
   .sb h1 { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 1.9rem; line-height: 1.05; text-transform: uppercase; color: var(--turf); text-wrap: balance; }
