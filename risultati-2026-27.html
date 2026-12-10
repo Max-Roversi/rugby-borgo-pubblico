@@ -221,6 +221,18 @@
     return order;
   }
 
+  // all'apertura (e al cambio Serie B/C): ultima giornata con almeno un risultato inserito (non "Tutte")
+  function ultimaGiocataFor(comp) {
+    var docs = docsByComp[comp];
+    var giornate = giornateFor(docs);
+    var last = null;
+    giornate.forEach(function (g) {
+      var haRisultato = docs.some(function (m) { return gidOf(m) === g.id && m.scoreHome != null && m.scoreAway != null; });
+      if (haRisultato) last = g.id;
+    });
+    return last;
+  }
+
   function buildChips() {
     var docs = docsByComp[state.comp];
     var giornate = giornateFor(docs);
@@ -374,7 +386,7 @@
   tabCompB.addEventListener("click", function () { switchComp("B"); });
   tabCompC.addEventListener("click", function () { switchComp("C"); });
   function switchComp(comp) {
-    state.comp = comp; state.giornata = null;
+    state.comp = comp; state.giornata = ultimaGiocataFor(comp);
     tabCompB.setAttribute("aria-selected", String(comp === "B"));
     tabCompC.setAttribute("aria-selected", String(comp === "C"));
     headSubEl.innerHTML = COMP_META[comp].sub;
@@ -409,6 +421,7 @@
     if (aggiornato) {
       document.getElementById("footNote").innerHTML += '<br>Dati del ' + aggiornato + '.';
     }
+    state.giornata = ultimaGiocataFor(state.comp);
     render();
   }).catch(function () {
     listEl.innerHTML = '<p class="empty-list">Dati non disponibili al momento. Riprova più tardi.</p>';
