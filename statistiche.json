@@ -1,11 +1,11 @@
 {
- "aggiornato": "14/12/2026 17:00",
- "fonte": "B-Borgo26-27.xlsx (modificato il 14/12/2026 16:56)",
+ "aggiornato": "14/12/2026 18:59",
+ "fonte": "B-Borgo26-27.xlsx (modificato il 14/12/2026 18:53)",
  "rows": [
   {
    "atleta": "Abruzzi Fabio Fabu",
    "categoria": "B e C",
-   "minuti": 80,
+   "minuti": 90,
    "mete": 0,
    "punti": 0,
    "gialli": 0,
@@ -57,7 +57,7 @@
   {
    "atleta": "Amato Francesco",
    "categoria": "Solo B",
-   "minuti": 310,
+   "minuti": 382,
    "mete": 0,
    "punti": 0,
    "gialli": 0,
@@ -109,7 +109,7 @@
   {
    "atleta": "Arienti Mattia",
    "categoria": "B e C",
-   "minuti": 95,
+   "minuti": 135,
    "mete": 1,
    "punti": 5,
    "gialli": 0,
@@ -135,7 +135,7 @@
   {
    "atleta": "Azzali Gianluca",
    "categoria": "B e C",
-   "minuti": 206,
+   "minuti": 251,
    "mete": 0,
    "punti": 0,
    "gialli": 0,
@@ -239,7 +239,7 @@
   {
    "atleta": "Benevolo Enrico",
    "categoria": "B e C",
-   "minuti": 190,
+   "minuti": 200,
    "mete": 0,
    "punti": 0,
    "gialli": 0,
@@ -265,7 +265,7 @@
   {
    "atleta": "Bezzi Tommaso",
    "categoria": "B e C",
-   "minuti": 120,
+   "minuti": 140,
    "mete": 0,
    "punti": 0,
    "gialli": 0,
@@ -291,7 +291,7 @@
   {
    "atleta": "Bolpagni Carlo Giorgio",
    "categoria": "B e C",
-   "minuti": 394,
+   "minuti": 474,
    "mete": 0,
    "punti": 0,
    "gialli": 0,
@@ -369,7 +369,7 @@
   {
    "atleta": "Bonomi Cristian",
    "categoria": "Solo B",
-   "minuti": 202,
+   "minuti": 237,
    "mete": 0,
    "punti": 0,
    "gialli": 0,
@@ -395,7 +395,7 @@
   {
    "atleta": "Bonomi Federico",
    "categoria": "B e C",
-   "minuti": 294,
+   "minuti": 329,
    "mete": 0,
    "punti": 0,
    "gialli": 0,
@@ -421,7 +421,7 @@
   {
    "atleta": "Bontempi Andrea",
    "categoria": "Solo B",
-   "minuti": 305,
+   "minuti": 385,
    "mete": 0,
    "punti": 0,
    "gialli": 0,
@@ -447,7 +447,7 @@
   {
    "atleta": "Borra Tommaso",
    "categoria": "B e C",
-   "minuti": 231,
+   "minuti": 311,
    "mete": 3,
    "punti": 15,
    "gialli": 0,
@@ -473,7 +473,7 @@
   {
    "atleta": "Bragaglio Luca",
    "categoria": "B e C",
-   "minuti": 330,
+   "minuti": 400,
    "mete": 2,
    "punti": 10,
    "gialli": 0,
@@ -551,7 +551,7 @@
   {
    "atleta": "Camanini Pietro",
    "categoria": "B e C",
-   "minuti": 220,
+   "minuti": 228,
    "mete": 0,
    "punti": 0,
    "gialli": 1,
@@ -577,7 +577,7 @@
   {
    "atleta": "Cappa Paolo",
    "categoria": "B e C",
-   "minuti": 168,
+   "minuti": 180,
    "mete": 0,
    "punti": 0,
    "gialli": 0,
@@ -629,7 +629,7 @@
   {
    "atleta": "Ceresoli Stefano",
    "categoria": "Solo B",
-   "minuti": 430,
+   "minuti": 510,
    "mete": 1,
    "punti": 5,
    "gialli": 0,
@@ -785,7 +785,7 @@
   {
    "atleta": "Damiani Massimiliano",
    "categoria": "B e C",
-   "minuti": 396,
+   "minuti": 453,
    "mete": 1,
    "punti": 5,
    "gialli": 0,
@@ -915,7 +915,7 @@
   {
    "atleta": "Durante Michele",
    "categoria": "B e C",
-   "minuti": 286,
+   "minuti": 366,
    "mete": 1,
    "punti": 5,
    "gialli": 0,
@@ -939,9 +939,9 @@
    "pesoKg": 99.0
   },
   {
-   "atleta": "Facchi Marco",
+   "atleta": "facchi Marco",
    "categoria": "B e C",
-   "minuti": 74,
+   "minuti": 104,
    "mete": 0,
    "punti": 0,
    "gialli": 0,
@@ -961,7 +961,7 @@
    "allUltimiTot": 33,
    "allStagione": 38,
    "allStagioneTot": 67,
-   "visite": 9,
+   "visite": 0,
    "pesoKg": null
   },
   {
@@ -993,7 +993,7 @@
   {
    "atleta": "Fasani Michele",
    "categoria": "Solo B",
-   "minuti": 446,
+   "minuti": 526,
    "mete": 3,
    "punti": 15,
    "gialli": 1,
@@ -1097,7 +1097,7 @@
   {
    "atleta": "Gardelli Alessandro",
    "categoria": "B e C",
-   "minuti": 200,
+   "minuti": 240,
    "mete": 1,
    "punti": 5,
    "gialli": 0,
@@ -1123,7 +1123,7 @@
   {
    "atleta": "Gaye Samba Laobe",
    "categoria": "B e C",
-   "minuti": 422,
+   "minuti": 502,
    "mete": 0,
    "punti": 0,
    "gialli": 3,
@@ -1149,7 +1149,7 @@
   {
    "atleta": "Generali Reinaldo",
    "categoria": "B e C",
-   "minuti": 173,
+   "minuti": 253,
    "mete": 0,
    "punti": 0,
    "gialli": 0,
@@ -1201,7 +1201,7 @@
   {
    "atleta": "Giovannini Zakaria",
    "categoria": "B e C",
-   "minuti": 160,
+   "minuti": 240,
    "mete": 0,
    "punti": 0,
    "gialli": 0,
@@ -1227,7 +1227,7 @@
   {
    "atleta": "Giuffrida Michele",
    "categoria": "B e C",
-   "minuti": 335,
+   "minuti": 375,
    "mete": 0,
    "punti": 0,
    "gialli": 0,
@@ -1279,7 +1279,7 @@
   {
    "atleta": "Guidi Alberto",
    "categoria": "B e C",
-   "minuti": 261,
+   "minuti": 341,
    "mete": 0,
    "punti": 0,
    "gialli": 2,
@@ -1331,7 +1331,7 @@
   {
    "atleta": "Jazi Fedi",
    "categoria": "B e C",
-   "minuti": 436,
+   "minuti": 481,
    "mete": 1,
    "punti": 34,
    "gialli": 0,
@@ -1357,7 +1357,7 @@
   {
    "atleta": "Kowalczyk Filip Mateusz",
    "categoria": "B e C",
-   "minuti": 165,
+   "minuti": 225,
    "mete": 0,
    "punti": 0,
    "gialli": 0,
@@ -1409,7 +1409,7 @@
   {
    "atleta": "Lombardi Tommaso",
    "categoria": "B e C",
-   "minuti": 205,
+   "minuti": 240,
    "mete": 0,
    "punti": 0,
    "gialli": 0,
@@ -1435,7 +1435,7 @@
   {
    "atleta": "Maffezzoni Simone",
    "categoria": "Solo B",
-   "minuti": 383,
+   "minuti": 428,
    "mete": 1,
    "punti": 7,
    "gialli": 0,
@@ -1513,7 +1513,7 @@
   {
    "atleta": "Masserdotti Samuele",
    "categoria": "B e C",
-   "minuti": 253,
+   "minuti": 333,
    "mete": 0,
    "punti": 0,
    "gialli": 0,
@@ -1591,7 +1591,7 @@
   {
    "atleta": "Naimoli Matteo",
    "categoria": "B e C",
-   "minuti": 465,
+   "minuti": 545,
    "mete": 0,
    "punti": 18,
    "gialli": 0,
@@ -1643,7 +1643,7 @@
   {
    "atleta": "Nicolini Matteo",
    "categoria": "B e C",
-   "minuti": 113,
+   "minuti": 136,
    "mete": 0,
    "punti": 0,
    "gialli": 0,
@@ -1747,7 +1747,7 @@
   {
    "atleta": "Pedrollo Riccardo",
    "categoria": "B e C",
-   "minuti": 293,
+   "minuti": 343,
    "mete": 0,
    "punti": 0,
    "gialli": 0,
@@ -1773,7 +1773,7 @@
   {
    "atleta": "Pertile Guido",
    "categoria": "B e C",
-   "minuti": 241,
+   "minuti": 321,
    "mete": 2,
    "punti": 10,
    "gialli": 0,
@@ -1903,7 +1903,7 @@
   {
    "atleta": "Quadrio Simone",
    "categoria": "B e C",
-   "minuti": 346,
+   "minuti": 426,
    "mete": 2,
    "punti": 10,
    "gialli": 0,
@@ -1955,7 +1955,7 @@
   {
    "atleta": "Rocco Nicholas",
    "categoria": "B e C",
-   "minuti": 0,
+   "minuti": 23,
    "mete": 0,
    "punti": 0,
    "gialli": 0,
@@ -1981,7 +1981,7 @@
   {
    "atleta": "Rossignoli Matteo",
    "categoria": "B e C",
-   "minuti": 320,
+   "minuti": 400,
    "mete": 1,
    "punti": 5,
    "gialli": 0,
@@ -2059,7 +2059,7 @@
   {
    "atleta": "Ruggeri Andrea",
    "categoria": "Solo C",
-   "minuti": 21,
+   "minuti": 61,
    "mete": 0,
    "punti": 0,
    "gialli": 0,
@@ -2085,7 +2085,7 @@
   {
    "atleta": "Saiani Alessio",
    "categoria": "B e C",
-   "minuti": 309,
+   "minuti": 389,
    "mete": 2,
    "punti": 10,
    "gialli": 1,
@@ -2163,7 +2163,7 @@
   {
    "atleta": "Sardi Lorenzo",
    "categoria": "B e C",
-   "minuti": 116,
+   "minuti": 134,
    "mete": 0,
    "punti": 0,
    "gialli": 0,
@@ -2189,7 +2189,7 @@
   {
    "atleta": "Savchuk Bohdan",
    "categoria": "B e C",
-   "minuti": 286,
+   "minuti": 331,
    "mete": 1,
    "punti": 5,
    "gialli": 0,
@@ -2371,7 +2371,7 @@
   {
    "atleta": "Valiforti Nicolò",
    "categoria": "Solo C",
-   "minuti": 235,
+   "minuti": 305,
    "mete": 0,
    "punti": 0,
    "gialli": 0,
@@ -2423,7 +2423,7 @@
   {
    "atleta": "Ye Matteo",
    "categoria": "B e C",
-   "minuti": 376,
+   "minuti": 438,
    "mete": 0,
    "punti": 0,
    "gialli": 1,
@@ -2449,7 +2449,7 @@
   {
    "atleta": "Zanola Pietro",
    "categoria": "B e C",
-   "minuti": 358,
+   "minuti": 438,
    "mete": 0,
    "punti": 0,
    "gialli": 0,
